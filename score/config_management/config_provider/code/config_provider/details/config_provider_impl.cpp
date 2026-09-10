@@ -44,6 +44,16 @@ std::string GetParameterSetValue(score::mw::log::Logger& logger, const Parameter
     return "";
 }
 
+constexpr bool InitialQualifierIsFinal(const InitialQualifierState initial_qualifier_state) noexcept
+{
+    // Suppress "AUTOSAR C++14 A5-2-6" rule, which states that operands of logical operators should be parenthesized
+    // when they contain binary operators. Each comparison is already parenthesized here.
+    // coverity[autosar_cpp14_a5_2_6_violation] see above justification
+    return (initial_qualifier_state == InitialQualifierState::kQualified) ||
+           (initial_qualifier_state == InitialQualifierState::kUnqualified) ||
+           (initial_qualifier_state == InitialQualifierState::kDefault);
+}
+
 }  // namespace
 
 ConfigProviderImpl::ConfigProviderImpl(
@@ -59,7 +69,6 @@ ConfigProviderImpl::ConfigProviderImpl(
     : ConfigProvider(),
       logger_{score::mw::log::CreateLogger(std::string_view{"CfgP"})},
       parameter_sets_{ParameterMap::allocator_type{memory_resource}},  // LCOV_EXCL_LINE optimized by compiler
-      initial_qualifier_state_{InitialQualifierState::kUndefined},
       memory_resource_{memory_resource},
       internal_config_provider_{},
       sizing_{sizing},
@@ -164,14 +173,15 @@ void ConfigProviderImpl::SetupInternalConfigProvider(
         return;
     }
     logger_.LogDebug() << __func__ << ": Subscribed to LastUpdatedParameterSet event.";
+
     auto new_parameter_set_values = FetchInitialParameterSetValuesFrom(*internal_config_provider);
     WriteInitialParameterSetValuesToPersistentCache(std::move(new_parameter_set_values));
-    CacheInitialQualifierState(internal_config_provider->GetInitialQualifierState(kDefaultResponseTimeout));
     RegisterCallbacksForPersistedParameterSetNames();
 
     std::unique_lock<std::mutex> lock{mutex_};
     internal_config_provider_ = std::move(internal_config_provider);
     internal_config_provider_->StartParameterSetUpdatePollingRoutine(max_samples_limit_, polling_cycle_interval_);
+    auto qualification_complete_callback = std::move(qualification_complete_callback_);
     lock.unlock();
 
     if (not(is_available_notification_callback.empty()))
@@ -179,27 +189,57 @@ void ConfigProviderImpl::SetupInternalConfigProvider(
         is_available_notification_callback();
     }
     internal_config_provider_cv_.notify_all();
+
+    if (not qualification_complete_callback.empty())
+    {
+        if (const auto register_result = internal_config_provider_->RegisterOnChangedInitialQualifierState(
+                std::move(qualification_complete_callback));
+            not register_result.has_value())
+        {
+            logger_.LogError() << __func__ << ": Failed to register InitialQualifierState callback: "
+                               << register_result.error().Message();
+        }
+    }
 }
 
-void ConfigProviderImpl::CacheInitialQualifierState(const InitialQualifierState initial_qualifier_state) noexcept
+score::Result<void> ConfigProviderImpl::OnQualificationComplete(QualificationCompleteCallback callback)
 {
-    // Suppress "AUTOSAR C++14 A5-2-6" rule, which states: "The operands of a logical && or || shall be parenthesized if
-    // the operands contain binary operators"
-    // Rationale: This is false positive, operands of a logical || are already parenthesized.
-    // coverity[autosar_cpp14_a5_2_6_violation]
-    if ((initial_qualifier_state == InitialQualifierState::kQualified) ||
-        (initial_qualifier_state == InitialQualifierState::kUnqualified) ||
-        (initial_qualifier_state == InitialQualifierState::kDefault))
+    logger_.LogDebug() << __func__;
+
+    if (callback.empty())
     {
-        logger_.LogInfo() << __func__ << ": Caching the final state:"
-                          << static_cast<std::underlying_type_t<InitialQualifierState>>(initial_qualifier_state);
-        initial_qualifier_state_ = initial_qualifier_state;
+        logger_.LogError() << __func__ << ": Empty callback provided.";
+        return score::MakeUnexpected(ConfigProviderError::kEmptyCallbackProvided, "Empty callback provided.");
     }
-    else
+
+    auto qualification_complete_callback = [user_callback = std::make_unique<QualificationCompleteCallback>(
+                                                std::move(callback))](const InitialQualifierState state) {
+        if (InitialQualifierIsFinal(state))
+        {
+            std::invoke(*user_callback);
+        }
+    };
+
+    std::unique_lock<std::mutex> lock{mutex_};
+    if (not qualification_complete_callback_.empty())
     {
-        logger_.LogError() << __func__ << ": A non final state received from proxy:"
-                           << static_cast<std::underlying_type_t<InitialQualifierState>>(initial_qualifier_state);
+        logger_.LogError() << __func__ << ": callback is already set";
+        return score::MakeUnexpected(ConfigProviderError::kCallbackAlreadySet);
     }
+
+    auto internal_config_provider_instance = internal_config_provider_;
+    if (internal_config_provider_instance == nullptr)
+    {
+        // we must store the user's callback until `internal_config_provider_` becomes available
+        qualification_complete_callback_ = std::move(qualification_complete_callback);
+        return {};
+    }
+
+    lock.unlock();  // we must release our lock already here to not block `ConfigProviderImpl` in case
+                    // the callback will get invoked synchronously as part of the registration process
+
+    return internal_config_provider_instance->RegisterOnChangedInitialQualifierState(
+        std::move(qualification_complete_callback));
 }
 
 score::Result<std::shared_ptr<const ParameterSet>> ConfigProviderImpl::GetParameterSet(const std::string_view set_name)
@@ -358,31 +398,17 @@ score::Result<std::shared_ptr<const ParameterSet>> ConfigProviderImpl::GetParame
 }
 
 InitialQualifierState ConfigProviderImpl::GetInitialQualifierState(
-    const std::optional<std::chrono::milliseconds> timeout) noexcept
+    const std::optional<std::chrono::milliseconds> /*timeout*/) const
 {
-    logger_.LogDebug() << __func__ << ": InitialQualifierState:"
-                       << static_cast<std::underlying_type_t<InitialQualifierState>>(initial_qualifier_state_);
-    if (initial_qualifier_state_ != InitialQualifierState::kUndefined)
-    {
-        logger_.LogInfo() << __func__ << ": Providing the cached state:"
-                          << static_cast<std::underlying_type_t<InitialQualifierState>>(initial_qualifier_state_);
-        return initial_qualifier_state_;
-    }
-
-    const auto actual_timeout = timeout.value_or(kDefaultResponseTimeout);
-    logger_.LogDebug() << __func__ << ": timeout:" << actual_timeout;
-
-    std::lock_guard<std::mutex> lock{mutex_};
-
+    std::unique_lock<std::mutex> lock{mutex_};
     if (internal_config_provider_ == nullptr)
     {
         logger_.LogError() << __func__ << ": Proxy is not ready, returning state:"
-                           << static_cast<std::underlying_type_t<InitialQualifierState>>(initial_qualifier_state_);
-        return initial_qualifier_state_;
+                           << score::cpp::to_underlying(InitialQualifierState::kUndefined);
+        return InitialQualifierState::kUndefined;
     }
-    const auto initial_qualifier_state = internal_config_provider_->GetInitialQualifierState(actual_timeout);
-    CacheInitialQualifierState(initial_qualifier_state);
-    return initial_qualifier_state;
+
+    return internal_config_provider_->GetInitialQualifierState({});
 }
 
 std::size_t ConfigProviderImpl::GetCachedParameterSetsCount() const noexcept

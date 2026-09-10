@@ -69,7 +69,7 @@ cc_test(
         ":details_mw_com_for_unit_test",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
-        "@score_baselibs//score/concurrency:notification",
         "@score_baselibs//score/mw/log:console",
+        "@score_baselibs//score/mw/log:recorder_mock",
     ],
 )

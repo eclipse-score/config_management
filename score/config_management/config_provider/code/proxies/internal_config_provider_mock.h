@@ -43,6 +43,10 @@ class InternalConfigProviderMock final : public IInternalConfigProvider
                 (override));
 
     MOCK_METHOD(InitialQualifierState, GetInitialQualifierState, (const std::chrono::milliseconds), (const, override));
+    MOCK_METHOD(score::Result<void>,
+                RegisterOnChangedInitialQualifierState,
+                (InitialQualifierStateNotifierCallbackType callback),
+                (override));
     MOCK_METHOD(void,
                 StartParameterSetUpdatePollingRoutine,
                 (score::cpp::optional<std::size_t>, score::cpp::optional<std::chrono::milliseconds>),

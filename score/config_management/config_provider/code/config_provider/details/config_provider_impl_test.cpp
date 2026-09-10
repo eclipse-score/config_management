@@ -28,6 +28,7 @@
 #include <future>
 #include <memory>
 #include <type_traits>
+#include <vector>
 
 namespace score
 {
@@ -46,6 +47,8 @@ using ::testing::ByMove;
 using ::testing::InSequence;
 using ::testing::Invoke;
 using ::testing::Return;
+
+constexpr std::chrono::seconds kMaxWait{5};
 
 MATCHER_P(StringViewCompare, str, "")
 {
@@ -130,7 +133,8 @@ class ConfigProviderTest : public ::testing::Test
         icp_mock_ = internal_config_provider.get();
         EXPECT_CALL(*icp_mock_, TrySubscribeToLastUpdatedParameterSetEvent(_, _)).WillOnce(Return(true));
 
-        EXPECT_CALL(*icp_mock_, GetInitialQualifierState(ConfigProviderImpl::kDefaultResponseTimeout))
+        EXPECT_CALL(*icp_mock_, RegisterOnChangedInitialQualifierState(_)).Times(0);
+        EXPECT_CALL(*icp_mock_, GetInitialQualifierState(std::chrono::milliseconds{}))
             .Times(2)
             .WillOnce(Return(InitialQualifierState::kUndefined))
             .WillOnce(Return(InitialQualifierState::kQualified));
@@ -172,7 +176,7 @@ class ConfigProviderTest : public ::testing::Test
             GetParameterSet(StringViewCompare("invalid_parameter_set"), ConfigProviderImpl::kDefaultResponseTimeout, _))
             .WillRepeatedly(Return(ByMove(score::Result<score::json::Any>{score::json::Any{}})));
 
-        EXPECT_CALL(*icp_mock_, GetInitialQualifierState(ConfigProviderImpl::kDefaultResponseTimeout))
+        EXPECT_CALL(*icp_mock_, GetInitialQualifierState(std::chrono::milliseconds::zero()))
             .WillRepeatedly(Return(final_initial_qualifier_state));
 
         EXPECT_CALL(*icp_mock_, StopParameterSetUpdatePollingRoutine()).Times(1);
@@ -494,6 +498,7 @@ TEST_F(ConfigProviderTest, InitialQualifierState_InitiallyNotAvailableFromProxy_
     SetUpProxyButProxyCouldNotProvideInitialQualifierStateOnFirstRequest();
     // Given the proxy searching thread found the proxy
     BlockUntilProxyIsReady(stop_source_.get_token());
+    EXPECT_EQ(config_provider->GetInitialQualifierState(std::nullopt), InitialQualifierState::kUndefined);
     // Then GetInitialQualifierState() would return updated InitialQualifierState after proxy is available
     EXPECT_EQ(config_provider->GetInitialQualifierState(std::nullopt), InitialQualifierState::kQualified);
 }
@@ -542,6 +547,193 @@ TEST_F(ConfigProviderTest, ProxySearchingSuccessButNcdIsUnqualified_ClientWait_E
     EXPECT_TRUE(config_provider->CheckParameterSetUpdates().has_value());
 }
 
+TEST_F(ConfigProviderTest, OnQualificationComplete_GivenPendingCallback_ExpectDuplicateRejected)
+{
+    RecordProperty("Priority", "3");
+    RecordProperty("TestType", "Negative test");
+    RecordProperty(
+        "Description",
+        "Duplicate registration is rejected while the original callback is pending and remains deliverable.");
+
+    std::promise<void> notified;
+    auto notified_future = notified.get_future();
+    ::testing::MockFunction<void()> rejected_callback;
+    EXPECT_CALL(rejected_callback, Call()).Times(0);
+    auto config_provider = CreateConfigProviderWithAvailableCallback({});
+    ASSERT_TRUE(config_provider
+                    ->OnQualificationComplete([&notified]() {
+                        notified.set_value();
+                    })
+                    .has_value());
+
+    const auto result = config_provider->OnQualificationComplete([&rejected_callback]() {
+        rejected_callback.Call();
+    });
+
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(), ConfigProviderError::kCallbackAlreadySet);
+
+    auto proxy = std::make_unique<InternalConfigProviderMock>();
+    EXPECT_CALL(*proxy, TrySubscribeToLastUpdatedParameterSetEvent(_, _)).WillOnce(Return(true));
+    EXPECT_CALL(*proxy, RegisterOnChangedInitialQualifierState(_))
+        .WillOnce(Invoke([](InitialQualifierStateNotifierCallbackType callback) -> score::Result<void> {
+            callback(InitialQualifierState::kQualified);
+            return {};
+        }));
+    promise_.SetValue(std::move(proxy));
+    ASSERT_EQ(notified_future.wait_for(kMaxWait), std::future_status::ready);
+}
+
+TEST_F(ConfigProviderTest, OnQualificationComplete_GivenDeferredCallback_ExpectCallbackCanQueryProvider)
+{
+    RecordProperty("Priority", "3");
+    RecordProperty("TestType", "Interface test");
+    RecordProperty("Description",
+                   "A deferred qualifier callback can query the provider without deadlocking during setup.");
+
+    std::promise<void> callback_finished;
+    auto callback_finished_future = callback_finished.get_future();
+    auto config_provider = CreateConfigProviderWithAvailableCallback({});
+
+    const auto result = config_provider->OnQualificationComplete([&config_provider, &callback_finished]() {
+        EXPECT_EQ(config_provider->GetInitialQualifierState(std::nullopt), InitialQualifierState::kQualified);
+        EXPECT_EQ(config_provider->GetCachedParameterSetsCount(), 0U);
+        callback_finished.set_value();
+    });
+    ASSERT_TRUE(result.has_value());
+
+    auto proxy = std::make_unique<InternalConfigProviderMock>();
+    EXPECT_CALL(*proxy, TrySubscribeToLastUpdatedParameterSetEvent(_, _)).WillOnce(Return(true));
+    EXPECT_CALL(*proxy, GetInitialQualifierState(std::chrono::milliseconds{}))
+        .WillOnce(Return(InitialQualifierState::kQualified));
+    EXPECT_CALL(*proxy, RegisterOnChangedInitialQualifierState(_))
+        .WillOnce(Invoke([](InitialQualifierStateNotifierCallbackType callback) -> score::Result<void> {
+            callback(InitialQualifierState::kQualified);
+            return {};
+        }));
+    promise_.SetValue(std::move(proxy));
+    ASSERT_EQ(callback_finished_future.wait_for(kMaxWait), std::future_status::ready);
+}
+
+TEST_F(ConfigProviderTest, OnQualificationComplete_GivenEmptyCallback_ExpectErrorAndAllowRetry)
+{
+    RecordProperty("Priority", "3");
+    RecordProperty("TestType", "Negative test");
+    RecordProperty("Description", "An empty qualifier callback is rejected without preventing a valid retry.");
+
+    auto config_provider = CreateConfigProviderWithAvailableCallback({});
+
+    const auto result = config_provider->OnQualificationComplete({});
+
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(), ConfigProviderError::kEmptyCallbackProvided);
+    EXPECT_TRUE(config_provider->OnQualificationComplete([]() {}).has_value());
+}
+
+TEST_F(ConfigProviderTest, OnQualificationComplete_GivenConnectedFinalState_ExpectSynchronousCallback)
+{
+    RecordProperty("Priority", "3");
+    RecordProperty("TestType", "Interface test");
+    RecordProperty("Description",
+                   "Registration with a connected final state invokes the callback synchronously and permits queries.");
+
+    auto config_provider = CreateConfigProviderWithAvailableCallback([this]() noexcept {
+        UnblockMakeProxyAvailable();
+    });
+    SetUpProxy(parameter_set_name_, correct_parameter_set_from_proxy_, InitialQualifierState::kQualified);
+    BlockUntilProxyIsReady(stop_source_.get_token());
+    EXPECT_CALL(*icp_mock_, RegisterOnChangedInitialQualifierState(_))
+        .WillOnce(Invoke([](InitialQualifierStateNotifierCallbackType callback) -> score::Result<void> {
+            callback(InitialQualifierState::kQualified);
+            return {};
+        }));
+    bool callback_invoked{false};
+
+    const auto result = config_provider->OnQualificationComplete([&config_provider, &callback_invoked]() {
+        EXPECT_EQ(config_provider->GetInitialQualifierState(std::nullopt), InitialQualifierState::kQualified);
+        callback_invoked = true;
+    });
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_TRUE(callback_invoked);
+}
+
+TEST_F(ConfigProviderTest, OnQualificationComplete_GivenStateChanges_ExpectOnlyFinalStatesNotify)
+{
+    RecordProperty("Priority", "3");
+    RecordProperty("TestType", "Interface test");
+    RecordProperty(
+        "Description",
+        "The registered callback notifies for subsequent final states, filters non-final states, and survives "
+        "rejected duplicate registration.");
+
+    auto config_provider = CreateConfigProviderWithAvailableCallback([this]() noexcept {
+        UnblockMakeProxyAvailable();
+    });
+    SetUpProxy(parameter_set_name_, correct_parameter_set_from_proxy_);
+    BlockUntilProxyIsReady(stop_source_.get_token());
+    InitialQualifierStateNotifierCallbackType proxy_callback{};
+    EXPECT_CALL(*icp_mock_, RegisterOnChangedInitialQualifierState(_))
+        .WillOnce(Invoke([&proxy_callback](InitialQualifierStateNotifierCallbackType callback) -> score::Result<void> {
+            proxy_callback = std::move(callback);
+            return {};
+        }))
+        .WillOnce(Return(ByMove(score::MakeUnexpected(ConfigProviderError::kCallbackAlreadySet))));
+    std::size_t notification_count{0U};
+    ASSERT_TRUE(config_provider
+                    ->OnQualificationComplete([&notification_count]() {
+                        ++notification_count;
+                    })
+                    .has_value());
+    ASSERT_FALSE(proxy_callback.empty());
+
+    proxy_callback(InitialQualifierState::kUndefined);
+    proxy_callback(InitialQualifierState::kInProgress);
+    proxy_callback(InitialQualifierState::kQualifying);
+    EXPECT_EQ(notification_count, 0U);
+    proxy_callback(InitialQualifierState::kQualified);
+    EXPECT_EQ(notification_count, 1U);
+    proxy_callback(InitialQualifierState::kDefault);
+    EXPECT_EQ(notification_count, 2U);
+    proxy_callback(InitialQualifierState::kUnqualified);
+    EXPECT_EQ(notification_count, 3U);
+    const auto duplicate_result = config_provider->OnQualificationComplete([]() {
+        FAIL() << "Rejected callback must not be invoked";
+    });
+    ASSERT_FALSE(duplicate_result.has_value());
+    EXPECT_EQ(duplicate_result.error(), ConfigProviderError::kCallbackAlreadySet);
+    proxy_callback(InitialQualifierState::kQualified);
+
+    EXPECT_EQ(config_provider->GetInitialQualifierState(std::nullopt), InitialQualifierState::kDefault);
+    EXPECT_EQ(notification_count, 4U);
+}
+
+TEST_F(ConfigProviderTest, GetInitialQualifierState_GivenConstProvider_ExpectLatestStateWithoutRegistration)
+{
+    RecordProperty("Priority", "3");
+    RecordProperty("TestType", "Interface test");
+    RecordProperty("Description",
+                   "Const getter calls return the latest internal state without callback registration, irrespective "
+                   "of the supplied timeout.");
+
+    auto proxy = std::make_unique<InternalConfigProviderMock>();
+    EXPECT_CALL(*proxy, TrySubscribeToLastUpdatedParameterSetEvent(_, _)).WillOnce(Return(true));
+    EXPECT_CALL(*proxy, RegisterOnChangedInitialQualifierState(_)).Times(0);
+    EXPECT_CALL(*proxy, GetInitialQualifierState(std::chrono::milliseconds{}))
+        .WillOnce(Return(InitialQualifierState::kQualified))
+        .WillOnce(Return(InitialQualifierState::kUnqualified))
+        .WillOnce(Return(InitialQualifierState::kDefault));
+    auto config_provider = CreateConfigProviderWithAvailableCallback({});
+    const ConfigProvider& const_provider = *config_provider;
+    EXPECT_EQ(const_provider.GetInitialQualifierState(std::nullopt), InitialQualifierState::kUndefined);
+    promise_.SetValue(std::move(proxy));
+    ASSERT_TRUE(config_provider->WaitUntilConnected(kMaxWait, stop_source_.get_token()));
+
+    EXPECT_EQ(const_provider.GetInitialQualifierState(std::nullopt), InitialQualifierState::kQualified);
+    EXPECT_EQ(const_provider.GetInitialQualifierState(42ms), InitialQualifierState::kUnqualified);
+    EXPECT_EQ(const_provider.GetInitialQualifierState(5s), InitialQualifierState::kDefault);
+}
+
 TEST_F(ConfigProviderTest, InitialQualifierStateWasInitiallyNotAvailableFromProxy_ClientWait_EmptyPersistency)
 {
     RecordProperty("Priority", "3");
@@ -563,6 +755,7 @@ TEST_F(ConfigProviderTest, InitialQualifierStateWasInitiallyNotAvailableFromProx
     // When proxy becomes available and can provide NCD state on second try
     SetUpProxyButProxyCouldNotProvideInitialQualifierStateOnFirstRequest();
     BlockUntilProxyIsReady(stop_source_.get_token());
+    EXPECT_EQ(config_provider->GetInitialQualifierState(std::nullopt), InitialQualifierState::kUndefined);
     // Then GetInitialQualifierState returns qualified state from proxy
     EXPECT_EQ(config_provider->GetInitialQualifierState(std::nullopt), InitialQualifierState::kQualified);
 }
@@ -815,6 +1008,46 @@ TEST_F(ConfigProviderTest, FailedToSubscribe)
     test_stop_source.request_stop();
     thread_finished.waitWithAbort(test_stop_source.get_token());
     client_thread.join();
+}
+
+TEST_F(ConfigProviderTest, SetupInternalConfigProvider_GivenDeferredQualifierRegistrationFailure_ExpectConnected)
+{
+    RecordProperty("Priority", "3");
+    RecordProperty("TestType", "Negative test");
+    RecordProperty("Description",
+                   "Deferred qualifier registration failure preserves connection, state queries, and availability "
+                   "notification without invoking the rejected callback.");
+
+    auto internal_config_provider = std::make_unique<InternalConfigProviderMock>();
+    auto* proxy = internal_config_provider.get();
+    std::promise<void> registration_attempted;
+    auto registration_attempted_future = registration_attempted.get_future();
+    EXPECT_CALL(*proxy, TrySubscribeToLastUpdatedParameterSetEvent(_, _)).WillOnce(Return(true));
+    EXPECT_CALL(*proxy, RegisterOnChangedInitialQualifierState(_))
+        .WillOnce(Invoke([&registration_attempted](InitialQualifierStateNotifierCallbackType) -> score::Result<void> {
+            registration_attempted.set_value();
+            return score::MakeUnexpected(ConfigProviderError::kCallbackAlreadySet);
+        }));
+    EXPECT_CALL(*proxy, GetParameterSet(_, _, _)).Times(0);
+    EXPECT_CALL(*proxy, StartParameterSetUpdatePollingRoutine(_, _)).Times(1);
+    EXPECT_CALL(*proxy, GetInitialQualifierState(std::chrono::milliseconds{}))
+        .WillOnce(Return(InitialQualifierState::kQualified));
+
+    std::atomic<bool> availability_notified{false};
+    auto config_provider = CreateConfigProviderWithAvailableCallback([&availability_notified]() noexcept {
+        availability_notified = true;
+    });
+    ASSERT_TRUE(config_provider
+                    ->OnQualificationComplete([]() {
+                        FAIL() << "Failed registration must not invoke the callback";
+                    })
+                    .has_value());
+    promise_.SetValue(std::move(internal_config_provider));
+    ASSERT_EQ(registration_attempted_future.wait_for(kMaxWait), std::future_status::ready);
+    EXPECT_TRUE(config_provider->WaitUntilConnected(std::chrono::milliseconds{50}, stop_source_.get_token()));
+    EXPECT_EQ(config_provider->GetInitialQualifierState(std::nullopt), InitialQualifierState::kQualified);
+    config_provider.reset();
+    EXPECT_TRUE(availability_notified.load());
 }
 
 TEST_F(ConfigProviderTest, SubscribeWithEmptyCallback)
