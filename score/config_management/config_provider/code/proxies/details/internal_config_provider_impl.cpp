@@ -184,30 +184,20 @@ bool InternalConfigProvider::TrySubscribeToLastUpdatedParameterSetEvent(const sc
 InitialQualifierState InternalConfigProvider::GetInitialQualifierState(const std::chrono::milliseconds timeout) const
 {
     logger_.LogDebug() << "InternalConfigProvider::" << __func__ << "timeout: " << timeout;
+    // Get() performs a synchronous round-trip call to the skeleton's current field value; there is no
+    // wait/timeout concept at this API level, so `timeout` is not used here.
+    static_cast<void>(timeout);
 
     std::unique_lock<std::mutex> lock{mutex_};
-
-    if (proxy_ != nullptr)
+    auto get_result = proxy_->initial_qualifier_state.Get();
+    if (!get_result.has_value())
     {
-        logger_.LogDebug() << "GetLatestReceivedInitialQualifierState";
-        if ((proxy_->initial_qualifier_state.GetNumNewSamplesAvailable().has_value()) &&
-            (proxy_->initial_qualifier_state.GetNumNewSamplesAvailable().value() > 0))
-        {
-            logger_.LogDebug() << " InternalConfigProviderProxy subscribed update";
-            logger_.LogDebug() << proxy_->initial_qualifier_state.GetNumNewSamplesAvailable().value();
-            score::cpp::ignore = proxy_->initial_qualifier_state.GetNewSamples(
-                [&](const auto& sample) noexcept {
-                    if (sample)
-                    {
-                        logger_.LogDebug() << " InternalConfigProviderProxy found value for LastUpdaterParameterSet";
-                        initial_qualifier_state_ = *sample;
-                    }
-                },
-                1U);
-        }
+        logger_.LogError() << "InternalConfigProvider::" << __func__
+                           << ": Get() failed: " << get_result.error().Message();
+        return Convert(initial_qualifier_state_);
     }
 
-    lock.unlock();
+    initial_qualifier_state_ = *get_result.value();
 
     const auto value_converted = Convert(initial_qualifier_state_);
     logger_.LogInfo() << "InternalConfigProvider::" << __func__ << ": InitialQualifierState: "
