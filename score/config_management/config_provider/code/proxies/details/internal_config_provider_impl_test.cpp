@@ -13,8 +13,8 @@
 
 #include "score/config_management/config_provider/code/proxies/details/internal_config_provider_impl.h"
 
-#include "score/config_management/config_provider/code/config_provider/error/error.h"
 #include "score/config_management/lib/mw_com_types/internal_config_provider_type.h"
+#include "score/config_management/config_provider/code/config_provider/error/error.h"
 
 #include <gtest/gtest.h>
 
@@ -32,6 +32,8 @@ namespace config_management
 {
 namespace config_provider
 {
+
+using score::config_management::config_provider::ConfigProviderError;
 
 namespace
 {

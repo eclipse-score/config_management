@@ -31,6 +31,8 @@ namespace config_management
 namespace config_provider
 {
 
+using score::config_management::config_provider::ConfigProviderError;
+
 class ParameterSet final
 {
   public:

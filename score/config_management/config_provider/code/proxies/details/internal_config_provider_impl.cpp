@@ -25,6 +25,8 @@ namespace config_management
 namespace config_provider
 {
 
+using score::config_management::config_provider::ConfigProviderError;
+
 namespace
 {
 constexpr std::size_t kDefaultMaxSamplesLimit{500U};
