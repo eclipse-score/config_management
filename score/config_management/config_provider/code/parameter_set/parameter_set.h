@@ -32,6 +32,7 @@ namespace config_provider
 {
 
 using score::config_management::config_provider::ConfigProviderError;
+using ::score::config_management::config_daemon::ParameterSetQualifier;
 
 class ParameterSet final
 {
@@ -64,7 +65,7 @@ class ParameterSet final
     ParameterSet& operator=(const ParameterSet&) & noexcept = delete;
 
     bool ContainsSameContent(const ParameterSet& target_parameter_set) const;
-    score::Result<score::config_management::config_daemon::ParameterSetQualifier> GetQualifier() const;
+    score::Result<ParameterSetQualifier> GetQualifier() const;
     /**
      * Gets the parameter from the set by the parameter's name
      */

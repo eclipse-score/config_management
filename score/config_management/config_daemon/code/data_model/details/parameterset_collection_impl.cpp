@@ -29,6 +29,8 @@ namespace config_daemon
 namespace data_model
 {
 
+using ::score::config_management::config_daemon::ParameterSetQualifier;
+
 using ::score::config_management::config_daemon::data_model::DataModelError;
 
 ParameterSetCollection::ParameterSetCollection() noexcept
@@ -181,7 +183,7 @@ bool ParameterSetCollection::SetCalibratable(const score::cpp::string_view set_n
     return result;
 }
 
-score::Result<score::config_management::config_daemon::ParameterSetQualifier> ParameterSetCollection::GetParameterSetQualifier(
+score::Result<ParameterSetQualifier> ParameterSetCollection::GetParameterSetQualifier(
     const score::cpp::string_view set_name) const
 {
     const std::lock_guard<std::mutex> lock{mutex_};
@@ -195,9 +197,8 @@ score::Result<score::config_management::config_daemon::ParameterSetQualifier> Pa
     return score::MakeUnexpected(DataModelError::kParameterSetNotFound, "Parameter set not found");
 }
 
-score::Result<void> ParameterSetCollection::SetParameterSetQualifier(
-    const score::cpp::string_view set_name,
-    const score::config_management::config_daemon::ParameterSetQualifier qualifier)
+score::Result<void> ParameterSetCollection::SetParameterSetQualifier(const score::cpp::string_view set_name,
+                                                                     const ParameterSetQualifier qualifier)
 {
     const std::lock_guard<std::mutex> lock{mutex_};
     const auto parameter_set = Find(set_name);

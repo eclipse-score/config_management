@@ -32,6 +32,8 @@ namespace data_model
 namespace test
 {
 
+using ::score::config_management::config_daemon::ParameterSetQualifier;
+
 using ::score::config_management::config_daemon::data_model::DataModelError;
 
 class ParameterSetFixture : public ::testing::Test

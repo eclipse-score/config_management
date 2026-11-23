@@ -24,16 +24,17 @@ namespace config_management
 namespace config_provider
 {
 
+using ::score::config_management::config_daemon::ParameterSetQualifier;
+
 namespace
 {
 
 // Maps the human-readable qualifier strings written by
 // tools/default_parameter_set_collection/default_parameter_set_collection_lib.py (and used by the
 // "actual" persisted collection) to their corresponding ParameterSetQualifier enum value.
-std::optional<score::config_management::config_daemon::ParameterSetQualifier> QualifierFromString(
-    const std::string_view qualifier_name) noexcept
+std::optional<ParameterSetQualifier> QualifierFromString(const std::string_view qualifier_name) noexcept
 {
-    using score::config_management::config_daemon::ParameterSetQualifier;
+    using ::score::config_management::config_daemon::ParameterSetQualifier;
 
     if (qualifier_name == "Unqualified")
     {
@@ -206,7 +207,7 @@ score::Result<std::string> ParameterSet::ConvertJsonToString(const score::json::
     return write_result.value();
 }
 
-score::Result<score::config_management::config_daemon::ParameterSetQualifier> ParameterSet::GetQualifier() const
+score::Result<ParameterSetQualifier> ParameterSet::GetQualifier() const
 {
     // Acquiring set Object
     const auto& set_result = set_json_.As<score::json::Object>();
@@ -240,9 +241,9 @@ score::Result<score::config_management::config_daemon::ParameterSetQualifier> Pa
     if (value_result.has_value() == true)
     {
         const std::uint8_t qualifier = value_result.value();
-        if (qualifier <= score::cpp::to_underlying(score::config_management::config_daemon::ParameterSetQualifier::kQualifying))
+        if (qualifier <= score::cpp::to_underlying(ParameterSetQualifier::kQualifying))
         {
-            return static_cast<score::config_management::config_daemon::ParameterSetQualifier>(qualifier);
+            return static_cast<ParameterSetQualifier>(qualifier);
         }
     }
     return score::MakeUnexpected(ConfigProviderError::kValueCastingError);

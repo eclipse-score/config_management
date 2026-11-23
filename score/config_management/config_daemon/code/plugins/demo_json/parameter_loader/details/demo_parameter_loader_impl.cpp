@@ -29,6 +29,8 @@ namespace config_daemon
 namespace demo_json
 {
 
+using ::score::config_management::config_daemon::ParameterSetQualifier;
+
 namespace
 {
 constexpr auto kParameterSetsKey = "parameterSets";

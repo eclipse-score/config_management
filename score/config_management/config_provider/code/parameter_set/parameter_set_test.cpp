@@ -26,6 +26,9 @@ namespace config_provider
 {
 namespace test
 {
+
+using ::score::config_management::config_daemon::ParameterSetQualifier;
+
 // -------------------------------------------------------------
 // Compile-time public API regression coverage (parameter_set.h)
 // * Unused helper referencing every public ParameterSet symbol (incl. templates).
@@ -159,7 +162,7 @@ TEST(ParameterQualifierTest, GetQualifierTest_Unqualified)
     auto result = parameter_set.GetQualifier();
     ASSERT_TRUE(result.has_value());
     // Then expect GetQualifier would retrieve unqualified
-    EXPECT_EQ(result.value(), score::config_management::config_daemon::ParameterSetQualifier::kUnqualified);
+    EXPECT_EQ(result.value(), ParameterSetQualifier::kUnqualified);
 }
 
 TEST(ParameterQualifierTest, GetQualifierTest_Qualified)
@@ -187,7 +190,7 @@ TEST(ParameterQualifierTest, GetQualifierTest_Qualified)
     auto result = parameter_set.GetQualifier();
     // Then expect GetQualifier would retrieve qualified
     ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(result.value(), score::config_management::config_daemon::ParameterSetQualifier::kQualified);
+    EXPECT_EQ(result.value(), ParameterSetQualifier::kQualified);
 }
 
 TEST(ParameterQualifierTest, GetQualifierTest_Default)
@@ -215,7 +218,7 @@ TEST(ParameterQualifierTest, GetQualifierTest_Default)
     auto result = parameter_set.GetQualifier();
     // Then expect GetQualifier would retrieve default
     ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(result.value(), score::config_management::config_daemon::ParameterSetQualifier::kDefault);
+    EXPECT_EQ(result.value(), ParameterSetQualifier::kDefault);
 }
 
 TEST(ParameterQualifierTest, GetQualifierTest_Modified)
@@ -242,7 +245,7 @@ TEST(ParameterQualifierTest, GetQualifierTest_Modified)
     auto result = parameter_set.GetQualifier();
     // Then expect GetQualifier would retrieve modified
     ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(result.value(), score::config_management::config_daemon::ParameterSetQualifier::kModified);
+    EXPECT_EQ(result.value(), ParameterSetQualifier::kModified);
 }
 TEST(ParameterQualifierTest, GetQualifierTest_Qualifying)
 {
@@ -269,11 +272,10 @@ TEST(ParameterQualifierTest, GetQualifierTest_Qualifying)
     auto result = parameter_set.GetQualifier();
     // Then expect GetQualifier would retrieve qualifying
     ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(result.value(), score::config_management::config_daemon::ParameterSetQualifier::kQualifying);
+    EXPECT_EQ(result.value(), ParameterSetQualifier::kQualifying);
 }
 
-class GetQualifierFromStringTest
-    : public ::testing::TestWithParam<std::pair<std::string, score::config_management::config_daemon::ParameterSetQualifier>>
+class GetQualifierFromStringTest : public ::testing::TestWithParam<std::pair<std::string, ParameterSetQualifier>>
 {
 };
 
@@ -306,14 +308,13 @@ TEST_P(GetQualifierFromStringTest, ReturnsExpectedQualifier)
     EXPECT_EQ(result.value(), expected_qualifier);
 }
 
-INSTANTIATE_TEST_SUITE_P(
-    AllQualifierStrings,
-    GetQualifierFromStringTest,
-    ::testing::Values(std::make_pair("Unqualified", score::config_management::config_daemon::ParameterSetQualifier::kUnqualified),
-                      std::make_pair("Qualified", score::config_management::config_daemon::ParameterSetQualifier::kQualified),
-                      std::make_pair("Default", score::config_management::config_daemon::ParameterSetQualifier::kDefault),
-                      std::make_pair("Modified", score::config_management::config_daemon::ParameterSetQualifier::kModified),
-                      std::make_pair("Qualifying", score::config_management::config_daemon::ParameterSetQualifier::kQualifying)));
+INSTANTIATE_TEST_SUITE_P(AllQualifierStrings,
+                         GetQualifierFromStringTest,
+                         ::testing::Values(std::make_pair("Unqualified", ParameterSetQualifier::kUnqualified),
+                                           std::make_pair("Qualified", ParameterSetQualifier::kQualified),
+                                           std::make_pair("Default", ParameterSetQualifier::kDefault),
+                                           std::make_pair("Modified", ParameterSetQualifier::kModified),
+                                           std::make_pair("Qualifying", ParameterSetQualifier::kQualifying)));
 
 TEST(ParameterQualifierTest, GetQualifierTest_UnknownString)
 {

@@ -15,8 +15,8 @@
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_DATA_MODEL_DETAILS_PARAMETER_SET_IMPL_H
 
 #include "score/config_management/config_daemon/code/data_model/details/parameter_impl.h"
-#include "score/config_management/config_daemon/code/data_model/parameter_set_qualifier.h"
 #include "score/config_management/lib/parameter_set_json_serializer/parameter_set_json_serializer.h"
+#include "score/config_management/config_daemon/code/data_model/parameter_set_qualifier.h"
 
 #include "score/json/any.h"
 #include "score/mw/log/logger.h"
@@ -38,6 +38,8 @@ namespace config_daemon
 {
 namespace data_model
 {
+
+using ::score::config_management::config_daemon::ParameterSetQualifier;
 
 class ParameterSet final
 {
@@ -61,8 +63,8 @@ class ParameterSet final
     std::size_t GetParameterCount() const noexcept;
     score::Result<void> Update(score::json::Object&& parameters);
     void SetCalibratable(const bool is_calibratable);
-    void SetQualifier(const score::config_management::config_daemon::ParameterSetQualifier qualifier);
-    score::config_management::config_daemon::ParameterSetQualifier GetQualifier() const;
+    void SetQualifier(const ParameterSetQualifier qualifier);
+    ParameterSetQualifier GetQualifier() const;
     score::Result<score::json::Any> GetParameter(const score::cpp::string_view parameter_name);
 
   private:
@@ -71,7 +73,7 @@ class ParameterSet final
     score::mw::log::Logger& logger_;
     std::unordered_map<score::cpp::pmr::string, Parameter> data_;
     std::unique_ptr<score::config_management::ParameterSetJsonSerializer> json_serializer_;
-    score::config_management::config_daemon::ParameterSetQualifier qualifier_;
+    ParameterSetQualifier qualifier_;
     bool is_calibratable_;
 };
 
