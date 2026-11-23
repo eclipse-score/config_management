@@ -30,6 +30,7 @@ namespace demo_json
 {
 
 using ::score::config_management::config_daemon::ParameterSetQualifier;
+using ::score::config_management::config_daemon::data_model::IParameterSetCollection;
 
 namespace
 {
@@ -44,8 +45,7 @@ DemoParameterLoaderImpl::DemoParameterLoaderImpl(score::Result<score::json::Any>
 {
 }
 
-bool DemoParameterLoaderImpl::LoadParameterData(
-    const std::shared_ptr<data_model::IParameterSetCollection> parameter_set_collection)
+bool DemoParameterLoaderImpl::LoadParameterData(const std::shared_ptr<IParameterSetCollection> parameter_set_collection)
 {
     if (parameter_set_collection == nullptr)
     {

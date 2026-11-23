@@ -37,7 +37,7 @@ class FactoryMock final : public Factory
 
     MOCK_METHOD(mw::service::ProvidedServicesContainer,
                 CreateInternalConfigProviderService,
-                (const std::shared_ptr<data_model::IParameterSetCollection>),
+                (const std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection>),
                 (const, override));
     MOCK_METHOD(LastUpdatedParameterSetSender,
                 CreateLastUpdatedParameterSetSender,

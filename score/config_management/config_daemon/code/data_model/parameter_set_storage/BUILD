@@ -30,6 +30,7 @@ cc_library(
         "//score/config_management/config_daemon/code:__subpackages__",
     ],
     deps = [
+        "//score/config_management/config_daemon/code/data_model:parameterset_collection",
         "@score_baselibs//score/result",
     ],
 )

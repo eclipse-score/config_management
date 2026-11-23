@@ -46,9 +46,11 @@ namespace data_model
 class ParameterSetCollectionManager final : public IParameterSetCollectionManager
 {
   public:
-    ParameterSetCollectionManager(std::shared_ptr<IParameterSetCollection> primary_collection,
-                                  const std::vector<std::shared_ptr<IPlugin>>& plugins,
-                                  std::unique_ptr<IParameterSetStorage> storage) noexcept;
+    ParameterSetCollectionManager(
+        std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection>
+            primary_collection,
+        const std::vector<std::shared_ptr<IPlugin>>& plugins,
+        std::unique_ptr<IParameterSetStorage> storage) noexcept;
     ~ParameterSetCollectionManager() noexcept override = default;
 
     ParameterSetCollectionManager(ParameterSetCollectionManager&&) = delete;
@@ -59,7 +61,8 @@ class ParameterSetCollectionManager final : public IParameterSetCollectionManage
     score::Result<::score::config_management::config_daemon::InitialQualifierState>
     LoadParameterSetCollectionFromStorage() noexcept override;
 
-    std::shared_ptr<IParameterSetCollection> GetParameterSetCollection() override;
+    std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection>
+    GetParameterSetCollection() override;
 
     /// @brief Triggers plugins to populate a temporary ParameterSetCollection.
     score::Result<void> ParameterSetCollectionUpdateRequest() override;
@@ -67,7 +70,7 @@ class ParameterSetCollectionManager final : public IParameterSetCollectionManage
   private:
     score::Result<void> NotifyPluginsToUpdate(ParameterSetCollection& temporary_collection);
 
-    std::shared_ptr<IParameterSetCollection> primary_collection_;
+    std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection> primary_collection_;
     std::vector<std::weak_ptr<IPlugin>> plugins_;
     std::unique_ptr<IParameterSetStorage> storage_;
     score::mw::log::Logger& logger_;

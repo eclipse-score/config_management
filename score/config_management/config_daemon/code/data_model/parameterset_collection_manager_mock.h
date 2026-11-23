@@ -34,7 +34,10 @@ class ParameterSetCollectionManagerMock final : public IParameterSetCollectionMa
                 LoadParameterSetCollectionFromStorage,
                 (),
                 (noexcept, override));
-    MOCK_METHOD(std::shared_ptr<IParameterSetCollection>, GetParameterSetCollection, (), (override));
+    MOCK_METHOD(std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection>,
+                GetParameterSetCollection,
+                (),
+                (override));
     MOCK_METHOD(score::Result<void>, ParameterSetCollectionUpdateRequest, (), (override));
 };
 

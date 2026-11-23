@@ -31,6 +31,9 @@ namespace config_daemon
 {
 namespace data_model
 {
+
+using ::score::config_management::config_daemon::data_model::ParameterSetCollectionMock;
+
 namespace
 {
 
@@ -61,7 +64,7 @@ TEST_F(ParameterSetStorageScoreImplTest, StoreParameterSetCollection_EmptyCollec
                    "Verifies that StoreParameterSetCollection with an empty collection serializes, "
                    "hashes, and stores successfully via score KVS.");
 
-    data_model::ParameterSetCollectionMock collection_mock{};
+    ParameterSetCollectionMock collection_mock{};
     EXPECT_CALL(collection_mock, GetParameterSetCollectionAsJson())
         .WillOnce([]() -> score::Result<score::json::Object> {
             return score::json::Object{};
@@ -82,7 +85,7 @@ TEST_F(ParameterSetStorageScoreImplTest, StoreParameterSetCollection_KvsSetValue
                    "Verifies that StoreParameterSetCollection returns kUnableToSaveToPersistency "
                    "when score KVS set_value fails.");
 
-    data_model::ParameterSetCollectionMock collection_mock{};
+    ParameterSetCollectionMock collection_mock{};
     EXPECT_CALL(collection_mock, GetParameterSetCollectionAsJson())
         .WillOnce([]() -> score::Result<score::json::Object> {
             return score::json::Object{};
@@ -104,7 +107,7 @@ TEST_F(ParameterSetStorageScoreImplTest, StoreParameterSetCollection_KvsFlushFai
                    "Verifies that StoreParameterSetCollection returns kUnableToSaveToPersistency "
                    "when score KVS flush fails.");
 
-    data_model::ParameterSetCollectionMock collection_mock{};
+    ParameterSetCollectionMock collection_mock{};
     EXPECT_CALL(collection_mock, GetParameterSetCollectionAsJson())
         .WillOnce([]() -> score::Result<score::json::Object> {
             return score::json::Object{};
@@ -126,7 +129,7 @@ TEST_F(ParameterSetStorageScoreImplTest, LoadParameterSetCollection_AlwaysReturn
                    "Verifies that LoadParameterSetCollection on the SCORE platform always returns false "
                    "(default collection in use) since filesystem-based PSC is not applicable on SCORE.");
 
-    data_model::ParameterSetCollectionMock collection_mock{};
+    ParameterSetCollectionMock collection_mock{};
     const auto result = sut_->LoadParameterSetCollection(collection_mock);
     ASSERT_TRUE(result.has_value());
     EXPECT_FALSE(result.value());

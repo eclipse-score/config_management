@@ -15,12 +15,12 @@
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_FACTORY_FACTORY_H
 
 #include "score/config_management/config_daemon/code/data_model/parameter_set_storage/parameter_set_storage.h"
-#include "score/config_management/config_daemon/code/data_model/parameterset_collection.h"
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager.h"
 #include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter.h"
 #include "score/config_management/config_daemon/code/plugins/plugin_collector/plugin_collector.h"
 #include "score/config_management/config_daemon/code/services/internal_config_provider_service.h"
 #include "score/mw/service/provided_services_container.h"
+#include "score/config_management/config_daemon/code/data_model/parameterset_collection.h"
 
 #include <vector>
 
@@ -46,7 +46,8 @@ class Factory
     Factory& operator=(const Factory&) = delete;
 
     virtual mw::service::ProvidedServicesContainer CreateInternalConfigProviderService(
-        const std::shared_ptr<data_model::IParameterSetCollection> read_only_parameter_data_interface) const = 0;
+        const std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection>
+            read_only_parameter_data_interface) const = 0;
     virtual LastUpdatedParameterSetSender CreateLastUpdatedParameterSetSender(
         mw::service::ProvidedServicesContainer& services) = 0;
 

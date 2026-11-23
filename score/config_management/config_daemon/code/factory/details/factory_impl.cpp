@@ -28,6 +28,8 @@ namespace config_management
 namespace config_daemon
 {
 
+using ::score::config_management::config_daemon::data_model::IParameterSetCollection;
+
 namespace
 {
 
@@ -40,7 +42,7 @@ const auto kICPServiceInstanceSpecifierName =
 FactoryImpl::FactoryImpl() : Factory{}, infrastructure_factory_{std::make_unique<InfrastructureFactoryImpl>()} {}
 
 mw::service::ProvidedServicesContainer FactoryImpl::CreateInternalConfigProviderService(
-    const std::shared_ptr<data_model::IParameterSetCollection> read_only_parameter_data_interface) const
+    const std::shared_ptr<IParameterSetCollection> read_only_parameter_data_interface) const
 {
     auto service_reactor =
         std::make_unique<InternalConfigProviderServiceReactorImpl>(read_only_parameter_data_interface);

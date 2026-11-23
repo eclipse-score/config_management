@@ -28,6 +28,9 @@ namespace config_daemon
 {
 namespace demo_json
 {
+
+using ::score::config_management::config_daemon::data_model::IParameterSetCollection;
+
 namespace
 {
 constexpr std::string_view kDemoParametersPath = "etc/demo_parameters.json";
@@ -73,7 +76,7 @@ std::int32_t DemoJsonPluginImpl::Run(
 }
 
 score::Result<void> DemoJsonPluginImpl::ParameterSetCollectionUpdateStart(
-    data_model::IParameterSetCollection& parameter_set_collection)
+    IParameterSetCollection& parameter_set_collection)
 {
     score::cpp::ignore = parameter_set_collection;
     return {};

@@ -39,11 +39,13 @@ class ParameterSetStorageScoreImpl final : public IParameterSetStorage
     /// @brief Construct the storage impl, sharing an opened Kvs instance.
     explicit ParameterSetStorageScoreImpl(std::shared_ptr<score::kvs::Kvs> kvs) noexcept;
 
-    score::Result<void> StoreParameterSetCollection(data_model::IParameterSetCollection& collection) noexcept override;
+    score::Result<void> StoreParameterSetCollection(
+        ::score::config_management::config_daemon::data_model::IParameterSetCollection& collection) noexcept override;
 
     /// @brief LoadParameterSetCollection is not applicable on the SCORE platform (no filesystem access).
     ///        Always returns false to indicate the default parameter set collection is in use.
-    score::Result<bool> LoadParameterSetCollection(data_model::IParameterSetCollection& collection) noexcept override;
+    score::Result<bool> LoadParameterSetCollection(
+        ::score::config_management::config_daemon::data_model::IParameterSetCollection& collection) noexcept override;
 
   private:
     score::Result<std::string> ReadParameterSetCollectionHash() const noexcept;

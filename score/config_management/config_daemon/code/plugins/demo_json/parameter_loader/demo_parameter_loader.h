@@ -35,7 +35,8 @@ class DemoParameterLoader
     virtual ~DemoParameterLoader() noexcept = default;
 
     virtual bool LoadParameterData(
-        const std::shared_ptr<data_model::IParameterSetCollection> parameter_set_collection) = 0;
+        const std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection>
+            parameter_set_collection) = 0;
 };
 
 }  // namespace demo_json

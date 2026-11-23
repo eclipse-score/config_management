@@ -55,7 +55,8 @@ class DemoJsonPluginImpl final : public IPlugin
                      std::shared_ptr<fault_event_reporter::IFaultEventReporter> fault_event_reporter) override;
 
     score::Result<void> ParameterSetCollectionUpdateStart(
-        data_model::IParameterSetCollection& parameter_set_collection) override;
+        ::score::config_management::config_daemon::data_model::IParameterSetCollection& parameter_set_collection)
+        override;
 
   private:
     std::unique_ptr<score::json::IJsonParser> json_parser_;

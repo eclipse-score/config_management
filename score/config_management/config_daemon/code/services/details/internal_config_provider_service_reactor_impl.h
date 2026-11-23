@@ -14,8 +14,8 @@
 #ifndef SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_SERVICES_DETAILS_INTERNAL_CONFIG_PROVIDER_SERVICE_REACTOR_IMPL_H
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_SERVICES_DETAILS_INTERNAL_CONFIG_PROVIDER_SERVICE_REACTOR_IMPL_H
 
-#include "score/config_management/config_daemon/code/data_model/parameterset_collection_interfaces/read_only_parameterset_collection.h"
 #include "score/config_management/config_daemon/code/services/internal_config_provider_service_reactor.h"
+#include "score/config_management/config_daemon/code/data_model/parameterset_collection_interfaces/read_only_parameterset_collection.h"
 
 namespace score
 {
@@ -28,11 +28,13 @@ class InternalConfigProviderServiceReactorImpl final : public InternalConfigProv
 {
   public:
     explicit InternalConfigProviderServiceReactorImpl(
-        std::shared_ptr<data_model::IReadOnlyParameterSetCollection> read_only_parameter_data_interface);
+        std::shared_ptr<::score::config_management::config_daemon::data_model::IReadOnlyParameterSetCollection>
+            read_only_parameter_data_interface);
     score::Result<score::cpp::pmr::string> GetParameterSet(const std::string_view parameter_set_name) override;
 
   private:
-    const std::shared_ptr<data_model::IReadOnlyParameterSetCollection> read_only_parameter_data_interface_;
+    const std::shared_ptr<::score::config_management::config_daemon::data_model::IReadOnlyParameterSetCollection>
+        read_only_parameter_data_interface_;
 };
 
 }  // namespace config_daemon

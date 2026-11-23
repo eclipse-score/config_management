@@ -37,7 +37,8 @@ namespace data_model
 using ::score::config_management::config_daemon::ParameterSetQualifier;
 
 class ParameterSet;
-class ParameterSetCollection final : public IParameterSetCollection
+class ParameterSetCollection final
+    : public ::score::config_management::config_daemon::data_model::IParameterSetCollection
 {
   public:
     ParameterSetCollection() noexcept;

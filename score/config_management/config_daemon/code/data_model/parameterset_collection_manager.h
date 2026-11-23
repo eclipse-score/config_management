@@ -56,7 +56,8 @@ class IParameterSetCollectionManager
     LoadParameterSetCollectionFromStorage() noexcept = 0;
 
     /// @brief Returns the primary ParameterSetCollection owned by this manager.
-    virtual std::shared_ptr<IParameterSetCollection> GetParameterSetCollection() = 0;
+    virtual std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection>
+    GetParameterSetCollection() = 0;
 
     /// @brief Triggers a ParameterSetCollection update by notifying all registered plugins.
     virtual score::Result<void> ParameterSetCollectionUpdateRequest() = 0;

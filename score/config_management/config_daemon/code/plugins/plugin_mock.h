@@ -45,7 +45,7 @@ class PluginMock final : public IPlugin
                 (override));
     MOCK_METHOD(score::Result<void>,
                 ParameterSetCollectionUpdateStart,
-                (data_model::IParameterSetCollection&),
+                (::score::config_management::config_daemon::data_model::IParameterSetCollection&),
                 (override));
 };
 
