@@ -86,10 +86,7 @@ InternalConfigProvider::~InternalConfigProvider() noexcept
 {
     logger_.LogDebug() << "InternalConfigProvider::" << __func__;
     polling_thread_.reset();
-    if (proxy_ != nullptr)  // LCOV_EXCL_BR_LINE (impossible to reach the false case in unit test)
-    {
-        proxy_->last_updated_parameter_set.Unsubscribe();
-    }
+    proxy_->last_updated_parameter_set.Unsubscribe();
 }
 
 score::Result<score::json::Any> InternalConfigProvider::GetParameterSet(const std::string_view set_name,

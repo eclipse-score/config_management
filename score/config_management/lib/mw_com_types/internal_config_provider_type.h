@@ -86,9 +86,10 @@ class InternalConfigProviderInterface : public Trait::Base
         *this,
         "last_updated_parameter_set"};
 
-    typename Trait::template Field<mw_com_icp_types::InitialQualifierState> initial_qualifier_state{
-        *this,
-        "initial_qualifier_state"};
+    typename Trait::template Field<mw_com_icp_types::InitialQualifierState,
+                                   score::mw::com::WithNotifier,
+                                   score::mw::com::WithGetter>
+        initial_qualifier_state{*this, "initial_qualifier_state"};
 
     typename Trait::template Method<mw_com_icp_types::GetParameterSet> get_parameter_set{*this, "get_parameter_set"};
 };
