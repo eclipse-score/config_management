@@ -78,10 +78,11 @@ cc_library(
     ],
 )
 
-# Migrated to score_config_management: the implementation lives in SCORE, this alias keeps the SPP label.
-alias(
+cc_library(
     name = "parameter_set_qualifier",
-    actual = "//score/config_management/config_daemon/code/data_model:parameter_set_qualifier",
+    hdrs = ["parameter_set_qualifier.h"],
+    features = COMPILER_WARNING_FEATURES,
+    tags = ["FUSA"],
     visibility = [
         "//score/config_management/config_daemon:__subpackages__",
         "//score/config_management/config_provider:__subpackages__",

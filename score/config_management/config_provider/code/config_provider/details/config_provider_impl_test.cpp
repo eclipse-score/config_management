@@ -38,8 +38,6 @@ namespace config_provider
 namespace test
 {
 
-using ::score::config_management::config_daemon::ParameterSetQualifier;
-
 using namespace std::chrono_literals;
 
 using ::testing::_;
@@ -213,9 +211,12 @@ class ConfigProviderTest : public ::testing::Test
     const int updated_content_from_proxy_ = 56;
     const int parameter_content_from_proxy_ = 55;
     const int parameter_content_from_persistency_ = 54;
-    const ParameterSetQualifier updated_qualifier_from_proxy_ = ParameterSetQualifier::kModified;
-    const ParameterSetQualifier parameter_qualifier_from_proxy_ = ParameterSetQualifier::kQualified;
-    const ParameterSetQualifier parameter_qualifier_from_persistency_ = ParameterSetQualifier::kUnqualified;
+    const score::config_management::config_daemon::ParameterSetQualifier updated_qualifier_from_proxy_ =
+        score::config_management::config_daemon::ParameterSetQualifier::kModified;
+    const score::config_management::config_daemon::ParameterSetQualifier parameter_qualifier_from_proxy_ =
+        score::config_management::config_daemon::ParameterSetQualifier::kQualified;
+    const score::config_management::config_daemon::ParameterSetQualifier parameter_qualifier_from_persistency_ =
+        score::config_management::config_daemon::ParameterSetQualifier::kUnqualified;
     score::concurrency::InterruptiblePromise<std::unique_ptr<IInternalConfigProvider>> promise_;
     std::shared_ptr<const ParameterSet> persisted_cache_set_;
     std::atomic<bool> is_available_{false};
