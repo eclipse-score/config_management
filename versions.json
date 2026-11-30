@@ -90,5 +90,9 @@
   {
     "version": "pr-125",
     "url": "https://eclipse-score.github.io/config_management/pr-125/"
+  },
+  {
+    "version": "pr-96",
+    "url": "https://eclipse-score.github.io/config_management/pr-96/"
   }
 ]
