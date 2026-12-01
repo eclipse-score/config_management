@@ -41,6 +41,7 @@ user.bazelrc
 
 # docs:incremental and docs:ide_support build artifacts
 /_build
+ubproject.toml
 
 # Vale - editorial style guide
 .vale.ini

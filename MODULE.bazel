@@ -145,6 +145,11 @@ bazel_dep(name = "score_toolchains_rust", version = "0.10.1", dev_dependency = T
 # (the override patch is obsolete).
 bazel_dep(name = "score_tooling", version = "3.1.0")
 
+# documentation (//:docs) and the S-CORE platform/process needs it references
+bazel_dep(name = "score_docs_as_code", version = "9.1.1")
+bazel_dep(name = "score_process_description", version = "2.2.5")
+bazel_dep(name = "score_platform", version = "0.7.7")
+
 bazel_dep(name = "aspect_rules_lint", version = "2.3.0", dev_dependency = True)
 bazel_dep(name = "buildifier_prebuilt", version = "8.5.1", dev_dependency = True)
 

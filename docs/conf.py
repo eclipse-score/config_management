@@ -11,4 +11,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-exports_files(glob(["*.patch"]))
+project = "S-CORE Config Management"
+project_url = "https://eclipse-score.github.io/config_management"
+extensions = [
+    "sphinxcontrib.plantuml",
+    "score_sphinx_bundle",
+]
+
+required_in_id = ["config_management"]
