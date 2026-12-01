@@ -13,14 +13,14 @@
 
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 
-# Runnable target that copies //docs/sphinx:sphinx_doc HTML output into
+# Runnable target that copies //docs/sphinx:config_management HTML output into
 # _build/html/ at the workspace root.  Aliased from //:docs so the
 # cicd-workflows reusable docs.yml can call `bazel run //:docs` as usual.
 sh_binary(
     name = "runner",
     testonly = True,
     srcs = ["docs_runner.sh"],
-    data = ["//docs/sphinx:sphinx_doc"],
+    data = ["//docs/sphinx:config_management"],
     target_compatible_with = ["@platforms//os:linux"],
     visibility = ["//visibility:public"],
 )

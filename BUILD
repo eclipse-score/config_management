@@ -49,7 +49,7 @@ use_format_targets()
 
 # Compatibility shim: the cicd-workflows reusable docs.yml calls
 # `bazel run //:docs`. sphinx_module targets are not runnable, so this
-# alias points to //build_docs:runner which copies the pre-built sphinx_doc
+# alias points to //build_docs:runner which copies the pre-built docs
 # HTML from runfiles into _build/html/ for the reusable workflow to deploy.
 alias(
     name = "docs",

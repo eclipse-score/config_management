@@ -16,19 +16,19 @@
 #
 # The cicd-workflows reusable docs.yml calls `bazel run //:docs` and expects
 # HTML in _build/html/. sphinx_module targets are not runnable, so this script
-# copies the pre-built sphinx_doc HTML from bazel-bin/ into _build/html/.
+# copies the pre-built docs HTML from bazel-bin/ into _build/html/.
 #
-# //docs/sphinx:sphinx_doc is a data dependency so Bazel always builds it first.
+# //docs/sphinx:config_management is a data dependency so Bazel always builds it first.
 # Any extra arguments (e.g. --github_user, --github_repo) are silently ignored.
 set -euo pipefail
 
 # BUILD_WORKSPACE_DIRECTORY is set by `bazel run` to the workspace root.
 WORKSPACE="${BUILD_WORKSPACE_DIRECTORY:-$(pwd)}"
-HTML_SRC="${WORKSPACE}/bazel-bin/docs/sphinx/sphinx_doc/html"
+HTML_SRC="${WORKSPACE}/bazel-bin/docs/sphinx/config_management/html"
 HTML_DST="${WORKSPACE}/_build"
 
 if [[ ! -d "${HTML_SRC}" ]]; then
-    echo "ERROR: sphinx_doc HTML not found at ${HTML_SRC}" >&2
+    echo "ERROR: docs HTML not found at ${HTML_SRC}" >&2
     exit 1
 fi
 
