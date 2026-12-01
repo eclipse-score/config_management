@@ -14,7 +14,7 @@
 load("@score_tooling//bazel/rules/rules_score:rules_score.bzl", "sphinx_module")
 
 sphinx_module(
-    name = "sphinx_doc",
+    name = "config_management",
     testonly = True,
     srcs = glob(
         [
