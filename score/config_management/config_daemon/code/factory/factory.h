@@ -14,12 +14,12 @@
 #ifndef SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_FACTORY_FACTORY_H
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_FACTORY_FACTORY_H
 
-#include "score/config_management/config_daemon/code/data_model/parameter_set_storage/parameter_set_storage.h"
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager.h"
 #include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter.h"
 #include "score/config_management/config_daemon/code/plugins/plugin_collector/plugin_collector.h"
 #include "score/config_management/config_daemon/code/services/internal_config_provider_service.h"
 #include "score/mw/service/provided_services_container.h"
+#include "score/config_management/config_daemon/code/data_model/parameter_set_storage/parameter_set_storage.h"
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection.h"
 
 #include <vector>

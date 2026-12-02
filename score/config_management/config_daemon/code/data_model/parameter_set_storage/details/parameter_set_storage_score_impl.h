@@ -33,7 +33,8 @@ namespace data_model
 /// @brief Implementation of IParameterSetStorage for the score build.
 ///        Serializes the collection to JSON, stores the SHA-256 hash via score KVS.
 ///        Flash counter is not applicable on score and is a no-op.
-class ParameterSetStorageScoreImpl final : public IParameterSetStorage
+class ParameterSetStorageScoreImpl final
+    : public ::score::config_management::config_daemon::data_model::IParameterSetStorage
 {
   public:
     /// @brief Construct the storage impl, sharing an opened Kvs instance.
