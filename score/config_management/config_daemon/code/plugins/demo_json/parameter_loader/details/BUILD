@@ -34,6 +34,7 @@ cc_gtest_unit_test(
         "//score/config_management/config_daemon/code/data_model/details:parameterset_collection_impl",
         "//score/config_management/config_daemon/code/data_model/error",
         "@score_baselibs//score/json",
+        "@score_baselibs//score/json:json_literals",
         "@score_baselibs//score/mw/log:console",
     ],
 )
