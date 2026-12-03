@@ -84,6 +84,24 @@ cc_test(
 )
 
 cc_test(
+    name = "unit_test",
+    srcs = [
+        "parameter_set_impl_test.cpp",
+        "parameterset_collection_impl_test.cpp",
+    ],
+    features = COMPILER_WARNING_FEATURES,
+    tags = ["unit"],
+    visibility = ["//score/config_management/config_daemon/code/data_model:__pkg__"],
+    deps = [
+        ":parameterset_collection_impl",
+        "@googletest//:gtest_main",
+        "@score_baselibs//score/json",
+        "@score_baselibs//score/json:mock",
+        "@score_baselibs//score/mw/log:console",
+    ],
+)
+
+cc_test(
     name = "unit_test_manager",
     srcs = ["parameterset_collection_manager_impl_test.cpp"],
     features = COMPILER_WARNING_FEATURES,

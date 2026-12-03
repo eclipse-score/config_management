@@ -14,9 +14,9 @@
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_APP_DETAILS_CONFIG_DAEMON_IMPL_H
 
 #include "score/config_management/config_daemon/code/app/config_daemon.h"
-#include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager.h"
 #include "score/config_management/config_daemon/code/factory/factory.h"
 #include "score/config_management/config_daemon/code/plugins/plugin.h"
+#include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager.h"
 #include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter.h"
 #include "score/config_management/config_daemon/code/initial_qualifier_container/details/initial_qualifier_container_impl.h"
 
@@ -56,7 +56,8 @@ class ConfigDaemon final : public IConfigDaemon
 
     score::mw::log::Logger& logger_;
     std::unique_ptr<Factory> factory_;
-    std::shared_ptr<data_model::IParameterSetCollectionManager> parameterset_collection_manager_;
+    std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollectionManager>
+        parameterset_collection_manager_;
     std::shared_ptr<::score::config_management::config_daemon::fault_event_reporter::IFaultEventReporter>
         fault_event_reporter_;
     mw::service::ProvidedServicesContainer provided_services_container_;

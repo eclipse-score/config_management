@@ -11,12 +11,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // *******************************************************************************
 #include "score/config_management/config_daemon/code/app/details/config_daemon_impl.h"
-#include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager_mock.h"
 #include "score/config_management/config_daemon/code/factory/factory.h"
 #include "score/config_management/config_daemon/code/factory/factory_mock.h"
 #include "score/config_management/config_daemon/code/plugins/plugin_collector/plugin_collector_mock.h"
 #include "score/config_management/config_daemon/code/plugins/plugin_mock.h"
 #include "score/config_management/config_daemon/code/services/internal_config_provider_service_mock.h"
+#include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager_mock.h"
 #include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter_mock.h"
 #include "score/os/errno.h"
 #include "score/os/mocklib/stat_mock.h"
@@ -111,7 +111,8 @@ mw::service::ProvidedServicesContainer ConfigDaemonFixture::CreateInternalConfig
 void ConfigDaemonFixture::FactoryDefaultSetup()
 {
     ON_CALL(*factory_mock_, CreateParameterSetCollectionManager(_)).WillByDefault(Invoke([](auto&&) {
-        auto mock = std::make_shared<data_model::ParameterSetCollectionManagerMock>();
+        auto mock = std::make_shared<
+            ::score::config_management::config_daemon::data_model::ParameterSetCollectionManagerMock>();
         ON_CALL(*mock, GetParameterSetCollection()).WillByDefault(Return(nullptr));
         ON_CALL(*mock, LoadParameterSetCollectionFromStorage())
             .WillByDefault(Return(score::Result<InitialQualifierState>{InitialQualifierState::kDefault}));
@@ -320,7 +321,8 @@ TEST_F(ConfigDaemonFixture, PublishesTheLatestStateSharedByPlugins)
 TEST_F(ConfigDaemonFixture, PublishesUndefinedWhenStorageLoadingFailsAndPluginsDoNotSetAState)
 {
     FactoryDefaultSetup();
-    auto collection_manager = std::make_shared<data_model::ParameterSetCollectionManagerMock>();
+    auto collection_manager =
+        std::make_shared<::score::config_management::config_daemon::data_model::ParameterSetCollectionManagerMock>();
     EXPECT_CALL(*collection_manager, LoadParameterSetCollectionFromStorage())
         .WillOnce(Return(score::MakeUnexpected(score::json::Error::kParsingError, "")));
     EXPECT_CALL(*factory_mock_, CreateParameterSetCollectionManager(_)).WillOnce(Return(collection_manager));
