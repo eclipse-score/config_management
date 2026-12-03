@@ -12,10 +12,10 @@
 # *******************************************************************************
 module(name = "score_config_management")
 
-bazel_dep(name = "bazel_skylib", version = "1.9.0")
-bazel_dep(name = "rules_python", version = "1.8.5")
-bazel_dep(name = "rules_shell", version = "0.6.1")
-bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
+bazel_dep(name = "rules_python", version = "1.9.3")
+bazel_dep(name = "rules_shell", version = "0.10.0")
+bazel_dep(name = "platforms", version = "1.1.0")
 
 PYTHON_VERSION = "3.12"
 
@@ -36,19 +36,19 @@ pip.parse(
 use_repo(pip, "config_management_pip")
 
 # Add GoogleTest dependency
-bazel_dep(name = "googletest", version = "1.17.0.bcr.2")
+bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
 
 # Rust rules for Bazel
 bazel_dep(name = "rules_rust", version = "0.68.2-score")
 
 # C/C++ rules for Bazel
-bazel_dep(name = "rules_cc", version = "0.2.17")
+bazel_dep(name = "rules_cc", version = "0.2.29")
 
 # LLVM Toolchains Rules - host configuration
 # 1.8.0 force-includes a generated redacted_dates.h via -imacros (PR bazel-contrib/toolchains_llvm#756)
 # which isn't wired into assembly-compile actions, breaking rules_rust cc-rs crates
 # (e.g. psm) with "file not found". Reverted in #825, fixed starting 1.9.0.
-bazel_dep(name = "toolchains_llvm", version = "1.9.1", dev_dependency = True)
+bazel_dep(name = "toolchains_llvm", version = "1.13.0", dev_dependency = True)
 
 llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm", dev_dependency = True)
 llvm.toolchain(
@@ -143,15 +143,15 @@ bazel_dep(name = "score_toolchains_rust", version = "0.10.1", dev_dependency = T
 # 2.2.1 contains the sphinx_module/docs_library_deps/dependable_element
 # features the old git_override existed for, and no longer depends on svglib
 # (the override patch is obsolete).
-bazel_dep(name = "score_tooling", version = "3.1.0")
+bazel_dep(name = "score_tooling", version = "3.2.0")
 
 # documentation (//:docs) and the S-CORE platform/process needs it references
-bazel_dep(name = "score_docs_as_code", version = "9.1.1")
+bazel_dep(name = "score_docs_as_code", version = "9.2.0")
 bazel_dep(name = "score_process_description", version = "2.2.5")
-bazel_dep(name = "score_platform", version = "0.7.7")
+bazel_dep(name = "score_platform", version = "0.7.8")
 
-bazel_dep(name = "aspect_rules_lint", version = "2.3.0", dev_dependency = True)
-bazel_dep(name = "buildifier_prebuilt", version = "8.5.1", dev_dependency = True)
+bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True)
+bazel_dep(name = "buildifier_prebuilt", version = "10.2.0", dev_dependency = True)
 
 # Pin grpc-java (plain bazel_dep, not single_version_override, so it propagates to consumers) to work around BCR grpc@1.70.1 breakage (see eclipse-score/lifecycle, https://github.com/grpc/grpc-java/issues/12165).
 bazel_dep(name = "grpc-java", version = "1.70.0")
@@ -169,12 +169,12 @@ git_override(
     remote = "https://github.com/eclipse-score/communication.git",
 )
 
-bazel_dep(name = "score_logging", version = "0.2.8")
+bazel_dep(name = "score_logging", version = "0.2.9")
 bazel_dep(name = "score_lifecycle", version = "0.11.0")
 
 # s-core persistency
 bazel_dep(name = "score_persistency", version = "0.6.0")
 
-# TRLC / lobster: versions matching score_tooling 3.1.0
+# TRLC / lobster: versions matching score_tooling 3.2.0
 bazel_dep(name = "trlc", version = "3.1.2", dev_dependency = True)
 bazel_dep(name = "lobster", version = "1.0.6", dev_dependency = True)
