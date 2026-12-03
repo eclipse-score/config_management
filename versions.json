@@ -20,6 +20,10 @@
     "url": "https://eclipse-score.github.io/config_management/pr-128/"
   },
   {
+    "version": "pr-129",
+    "url": "https://eclipse-score.github.io/config_management/pr-129/"
+  },
+  {
     "version": "pr-19",
     "url": "https://eclipse-score.github.io/config_management/pr-19/"
   },
@@ -70,9 +74,5 @@
   {
     "version": "pr-99",
     "url": "https://eclipse-score.github.io/config_management/pr-99/"
-  },
-  {
-    "version": "pr-129",
-    "url": "https://eclipse-score.github.io/config_management/pr-129/"
   }
 ]
