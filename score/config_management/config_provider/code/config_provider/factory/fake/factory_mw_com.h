@@ -24,10 +24,10 @@
 
 #include "score/config_management/config_provider/code/config_provider/config_provider.h"
 #include "score/config_management/config_provider/code/config_provider/config_provider_mock.h"
-#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/config_management/config_provider/code/persistency/persistency.h"
 #include "score/config_management/config_provider/code/proxies/internal_config_provider.h"
 #include "score/config_management/config_provider/code/config_provider/error/error.h"
+#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 
 #include "score/mw/service/find_service_strategy.h"
 
@@ -77,7 +77,7 @@ class [[deprecated(
         const score::cpp::pmr::vector<std::string_view>&,
         score::cpp::pmr::memory_resource* const memory_resource = score::cpp::pmr::get_default_resource(),
         AvailabilityNotificationCallback&& = []() noexcept {},  // LCOV_EXCL_LINE tooling issue
-        std::string_view = kDefaultBufferSizeReportPath) const
+        std::string_view = score::config_management::config_provider::kDefaultBufferSizeReportPath) const
     {
         return MakeFake(memory_resource);
     }
@@ -91,7 +91,7 @@ class [[deprecated(
         StrategyFactory = {},
         score::cpp::pmr::memory_resource* const memory_resource = score::cpp::pmr::get_default_resource(),
         AvailabilityNotificationCallback&& = []() noexcept {},  // LCOV_EXCL_LINE tooling issue
-        std::string_view = kDefaultBufferSizeReportPath) const
+        std::string_view = score::config_management::config_provider::kDefaultBufferSizeReportPath) const
     {
         return MakeFake(memory_resource);
     }
@@ -103,7 +103,7 @@ class [[deprecated(
         const score::cpp::pmr::vector<std::string_view>&,
         score::cpp::pmr::memory_resource* const memory_resource = score::cpp::pmr::get_default_resource(),
         AvailabilityNotificationCallback&& = []() noexcept {},  // LCOV_EXCL_LINE tooling issue
-        std::string_view = kDefaultBufferSizeReportPath) const
+        std::string_view = score::config_management::config_provider::kDefaultBufferSizeReportPath) const
     {
         return MakeFake(memory_resource);
     }

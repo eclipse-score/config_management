@@ -89,9 +89,10 @@ InternalConfigProvider::~InternalConfigProvider() noexcept
     proxy_->last_updated_parameter_set.Unsubscribe();
 }
 
-score::Result<score::json::Any> InternalConfigProvider::GetParameterSet(const std::string_view set_name,
-                                                                        const std::chrono::milliseconds timeout,
-                                                                        const AdditionalShmSizing& sizing) const
+score::Result<score::json::Any> InternalConfigProvider::GetParameterSet(
+    const std::string_view set_name,
+    const std::chrono::milliseconds timeout,
+    const score::config_management::config_provider::AdditionalShmSizing& sizing) const
 {
     logger_.LogDebug() << "InternalConfigProvider::" << __func__ << "[" << set_name << "]: timeout: " << timeout;
 

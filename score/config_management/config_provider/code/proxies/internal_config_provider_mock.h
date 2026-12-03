@@ -33,7 +33,9 @@ class InternalConfigProviderMock final : public IInternalConfigProvider
 
     MOCK_METHOD(score::Result<score::json::Any>,
                 GetParameterSet,
-                (const std::string_view, const std::chrono::milliseconds, const AdditionalShmSizing&),
+                (const std::string_view,
+                 const std::chrono::milliseconds,
+                 const score::config_management::config_provider::AdditionalShmSizing&),
                 (const, override));
     MOCK_METHOD(bool,
                 TrySubscribeToLastUpdatedParameterSetEvent,

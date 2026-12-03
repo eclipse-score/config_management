@@ -39,7 +39,8 @@ namespace
 {
 
 const std::chrono::milliseconds kZeroTimeout{0};
-const AdditionalShmSizing kSizing{/*max_payload_size=*/64U, /*max_name_length=*/16U};
+const score::config_management::config_provider::AdditionalShmSizing kSizing{/*max_payload_size=*/64U,
+                                                                             /*max_name_length=*/16U};
 using MwComInitialQualifierStateType = score::config_management::config_daemon::mw_com_icp_types::InitialQualifierState;
 
 class InternalConfigProviderTest : public ::testing::Test

@@ -55,7 +55,7 @@ ConfigProviderImpl::ConfigProviderImpl(
     AvailabilityNotificationCallback callback,
     score::cpp::pmr::unique_ptr<Persistency> persistency,
     score::cpp::optional<score::cpp::pmr::vector<std::string_view>> initial_parameter_set_name_list,
-    AdditionalShmSizing sizing)
+    score::config_management::config_provider::AdditionalShmSizing sizing)
     : ConfigProvider(),
       logger_{score::mw::log::CreateLogger(std::string_view{"CfgP"})},
       parameter_sets_{ParameterMap::allocator_type{memory_resource}},  // LCOV_EXCL_LINE optimized by compiler

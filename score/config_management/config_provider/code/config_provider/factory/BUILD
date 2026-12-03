@@ -54,40 +54,6 @@ cc_gtest_unit_test(
 )
 
 cc_library(
-    name = "buffer_size_report",
-    srcs = ["buffer_size_report.cpp"],
-    hdrs = ["buffer_size_report.h"],
-    features = COMPILER_WARNING_FEATURES,
-    tags = ["FUSA"],
-    visibility = [
-        "//score/config_management/config_provider:__subpackages__",
-    ],
-    deps = [
-        "//score/config_management/config_provider/code/config_provider/error",
-        "//score/config_management/lib/mw_com_types:internal_config_provider_type",
-        "@score_baselibs//score/json",
-        "@score_baselibs//score/language/futurecpp",
-        "@score_baselibs//score/mw/log:frontend",
-        "@score_baselibs//score/result",
-    ],
-)
-
-cc_gtest_unit_test(
-    name = "unit_tests_buffer_size_report",
-    srcs = ["buffer_size_report_test.cpp"],
-    features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_provider:__subpackages__",
-    ],
-    deps = [
-        ":buffer_size_report",
-        "@score_baselibs//score/json:mock",
-        "@score_baselibs//score/language/futurecpp",
-        "@score_baselibs//score/mw/log:console",
-    ],
-)
-
-cc_library(
     name = "factory_mw_com_for_unit_test",
     testonly = True,
     hdrs = ["fake/factory_mw_com.h"],
@@ -99,10 +65,10 @@ cc_library(
         "//score/config_management/config_provider:__subpackages__",
     ],
     deps = [
-        ":buffer_size_report",
         "//score/config_management/config_provider/code/config_provider",
         "//score/config_management/config_provider/code/config_provider:config_provider_mock",
         "//score/config_management/config_provider/code/config_provider/error",
+        "//score/config_management/config_provider/code/config_provider/factory:buffer_size_report",
         "//score/config_management/config_provider/code/persistency",
         "//score/config_management/config_provider/code/proxies:internal_config_provider",
         "@googletest//:gtest",
@@ -124,9 +90,9 @@ cc_library(
         "//score/config_management/config_provider:__subpackages__",
     ],
     deps = [
-        ":buffer_size_report",
         ":semi_dynamic_single_instantiation_strategy",
         "//score/config_management/config_provider/code/config_provider/details",
+        "//score/config_management/config_provider/code/config_provider/factory:buffer_size_report",
         "//score/config_management/config_provider/code/persistency/details",
         "//score/config_management/config_provider/code/proxies/details:details_mw_com",
         "@score_baselibs//score/json",

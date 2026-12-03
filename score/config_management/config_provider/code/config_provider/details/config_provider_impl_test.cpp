@@ -40,6 +40,7 @@ namespace test
 
 using namespace std::chrono_literals;
 
+using score::config_management::config_provider::AdditionalShmSizing;
 using ::testing::_;
 using ::testing::ByMove;
 using ::testing::InSequence;

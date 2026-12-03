@@ -13,12 +13,12 @@
 #ifndef SCORE_CONFIG_MANAGEMENT_CONFIG_PROVIDER_CODE_PROXIES_DETAILS_INTERNAL_CONFIG_PROVIDER_IMPL_H
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_PROVIDER_CODE_PROXIES_DETAILS_INTERNAL_CONFIG_PROVIDER_IMPL_H
 
-#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/config_management/config_provider/code/proxies/details/internal_config_provider_proxy.h"
 #include "score/config_management/config_provider/code/proxies/internal_config_provider.h"
 #include "score/config_management/lib/mw_com_types/internal_config_provider_type.h"
 
 #include "score/concurrency/condition_variable.h"
+#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/json/i_json_parser.h"
 #include "score/mw/log/logger.h"
 
@@ -51,9 +51,10 @@ class InternalConfigProvider final : public IInternalConfigProvider
     InternalConfigProvider& operator=(InternalConfigProvider&&) = delete;
     ~InternalConfigProvider() noexcept override;
 
-    score::Result<score::json::Any> GetParameterSet(const std::string_view set_name,
-                                                    const std::chrono::milliseconds timeout,
-                                                    const AdditionalShmSizing& sizing) const override;
+    score::Result<score::json::Any> GetParameterSet(
+        const std::string_view set_name,
+        const std::chrono::milliseconds timeout,
+        const score::config_management::config_provider::AdditionalShmSizing& sizing) const override;
     bool TrySubscribeToLastUpdatedParameterSetEvent(const score::cpp::stop_token& stop_token,
                                                     OnChangedParameterSetCallback&& callback) override;
 
