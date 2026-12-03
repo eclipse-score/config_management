@@ -43,8 +43,12 @@ dependencies:
     versions:
       - version: "current"
       - version: "latest"
+      # logging main (286c9f45) declares score_baselibs without a version and pins it with a
+      # git_override, which Bazel ignores when logging is a dependency. Orange until fixed upstream.
       - version: "main"
         branch: "main"
+        patches: ["//quality/dependency_compatibility_checker/patches:logging_main_baselibs_version.patch"]
+        patch_strip: 1
   score_communication:
     # MODULE.bazel pins a commit newer than the latest release, so `latest` would only test an
     # older API. The baseline is that pin, the candidate is the head of main.
