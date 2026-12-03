@@ -31,8 +31,10 @@ namespace config_management
 namespace config_daemon
 {
 
+using ::score::config_management::config_daemon::common::JsonHelper;
+
 InfrastructureFactoryImpl::InfrastructureFactoryImpl()
-    : InfrastructureFactory{}, json_helper_{std::make_shared<common::JsonHelper>()}
+    : InfrastructureFactory{}, json_helper_{std::make_shared<JsonHelper>()}
 {
 }
 

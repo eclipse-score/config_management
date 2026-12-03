@@ -40,7 +40,7 @@ class InfrastructureFactoryImpl final : public InfrastructureFactory
     std::shared_ptr<fault_event_reporter::IFaultEventReporter> CreateFaultEventReporter() const override;
 
   private:
-    std::shared_ptr<common::IJsonHelper> json_helper_;
+    std::shared_ptr<::score::config_management::config_daemon::common::IJsonHelper> json_helper_;
 };
 
 }  // namespace config_daemon
