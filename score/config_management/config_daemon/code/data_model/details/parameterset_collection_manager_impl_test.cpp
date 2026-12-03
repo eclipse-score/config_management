@@ -37,6 +37,7 @@ namespace data_model
 
 using ::score::config_management::config_daemon::ParameterSetQualifier;
 using ::score::config_management::config_daemon::data_model::IParameterSetCollection;
+using ::score::config_management::config_daemon::data_model::ParameterSetCollection;
 using ::score::config_management::config_daemon::data_model::ParameterSetCollectionMock;
 using ::score::config_management::config_daemon::data_model::ParameterSetStorageMock;
 
