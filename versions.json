@@ -8,6 +8,10 @@
     "url": "https://eclipse-score.github.io/config_management/pr-117/"
   },
   {
+    "version": "pr-119",
+    "url": "https://eclipse-score.github.io/config_management/pr-119/"
+  },
+  {
     "version": "pr-126",
     "url": "https://eclipse-score.github.io/config_management/pr-126/"
   },
@@ -22,6 +26,18 @@
   {
     "version": "pr-129",
     "url": "https://eclipse-score.github.io/config_management/pr-129/"
+  },
+  {
+    "version": "pr-130",
+    "url": "https://eclipse-score.github.io/config_management/pr-130/"
+  },
+  {
+    "version": "pr-131",
+    "url": "https://eclipse-score.github.io/config_management/pr-131/"
+  },
+  {
+    "version": "pr-132",
+    "url": "https://eclipse-score.github.io/config_management/pr-132/"
   },
   {
     "version": "pr-19",
@@ -74,21 +90,5 @@
   {
     "version": "pr-99",
     "url": "https://eclipse-score.github.io/config_management/pr-99/"
-  },
-  {
-    "version": "pr-119",
-    "url": "https://eclipse-score.github.io/config_management/pr-119/"
-  },
-  {
-    "version": "pr-130",
-    "url": "https://eclipse-score.github.io/config_management/pr-130/"
-  },
-  {
-    "version": "pr-131",
-    "url": "https://eclipse-score.github.io/config_management/pr-131/"
-  },
-  {
-    "version": "pr-132",
-    "url": "https://eclipse-score.github.io/config_management/pr-132/"
   }
 ]
