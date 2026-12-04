@@ -37,6 +37,7 @@ namespace test
 {
 
 using ::score::config_management::config_daemon::InitialQualifierState;
+using ::score::config_management::config_daemon::data_model::ParameterSetCollectionManagerMock;
 using ::score::config_management::config_daemon::fault_event_reporter::FaultEventReporterMock;
 
 namespace
@@ -111,8 +112,7 @@ mw::service::ProvidedServicesContainer ConfigDaemonFixture::CreateInternalConfig
 void ConfigDaemonFixture::FactoryDefaultSetup()
 {
     ON_CALL(*factory_mock_, CreateParameterSetCollectionManager(_)).WillByDefault(Invoke([](auto&&) {
-        auto mock = std::make_shared<
-            ::score::config_management::config_daemon::data_model::ParameterSetCollectionManagerMock>();
+        auto mock = std::make_shared<ParameterSetCollectionManagerMock>();
         ON_CALL(*mock, GetParameterSetCollection()).WillByDefault(Return(nullptr));
         ON_CALL(*mock, LoadParameterSetCollectionFromStorage())
             .WillByDefault(Return(score::Result<InitialQualifierState>{InitialQualifierState::kDefault}));
@@ -321,8 +321,7 @@ TEST_F(ConfigDaemonFixture, PublishesTheLatestStateSharedByPlugins)
 TEST_F(ConfigDaemonFixture, PublishesUndefinedWhenStorageLoadingFailsAndPluginsDoNotSetAState)
 {
     FactoryDefaultSetup();
-    auto collection_manager =
-        std::make_shared<::score::config_management::config_daemon::data_model::ParameterSetCollectionManagerMock>();
+    auto collection_manager = std::make_shared<ParameterSetCollectionManagerMock>();
     EXPECT_CALL(*collection_manager, LoadParameterSetCollectionFromStorage())
         .WillOnce(Return(score::MakeUnexpected(score::json::Error::kParsingError, "")));
     EXPECT_CALL(*factory_mock_, CreateParameterSetCollectionManager(_)).WillOnce(Return(collection_manager));
