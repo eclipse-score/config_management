@@ -143,7 +143,7 @@ bazel_dep(name = "score_toolchains_rust", version = "0.10.1", dev_dependency = T
 # 2.2.1 contains the sphinx_module/docs_library_deps/dependable_element
 # features the old git_override existed for, and no longer depends on svglib
 # (the override patch is obsolete).
-bazel_dep(name = "score_tooling", version = "3.2.0")
+bazel_dep(name = "score_tooling", version = "3.2.1")
 
 # documentation (//:docs) and the S-CORE platform/process needs it references
 bazel_dep(name = "score_docs_as_code", version = "9.2.0")
