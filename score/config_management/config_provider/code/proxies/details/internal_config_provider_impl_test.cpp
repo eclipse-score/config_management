@@ -13,8 +13,8 @@
 
 #include "score/config_management/config_provider/code/proxies/details/internal_config_provider_impl.h"
 
-#include "score/config_management/config_provider/code/config_provider/error/error.h"
 #include "score/config_management/lib/mw_com_types/internal_config_provider_type.h"
+#include "score/config_management/config_provider/code/config_provider/error/error.h"
 
 #include <gtest/gtest.h>
 
@@ -33,11 +33,14 @@ namespace config_management
 namespace config_provider
 {
 
+using score::config_management::config_provider::ConfigProviderError;
+
 namespace
 {
 
 const std::chrono::milliseconds kZeroTimeout{0};
-const AdditionalShmSizing kSizing{/*max_payload_size=*/64U, /*max_name_length=*/16U};
+const score::config_management::config_provider::AdditionalShmSizing kSizing{/*max_payload_size=*/64U,
+                                                                             /*max_name_length=*/16U};
 using MwComInitialQualifierStateType = score::config_management::config_daemon::mw_com_icp_types::InitialQualifierState;
 
 class InternalConfigProviderTest : public ::testing::Test

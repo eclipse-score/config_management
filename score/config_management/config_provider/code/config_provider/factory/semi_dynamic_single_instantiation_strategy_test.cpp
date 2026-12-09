@@ -160,6 +160,13 @@ class ProxyImpl : public Proxy
     explicit ProxyImpl(std::unique_ptr<MwComProxy>) {}
 };
 
+/// @brief Dummy implementation taking an extra constructor argument, which the strategy forwards after the proxy.
+class ProxyImplWithArgument : public Proxy
+{
+  public:
+    ProxyImplWithArgument(std::unique_ptr<MwComProxy>, std::size_t) {}
+};
+
 struct DummyPort
 {
     constexpr static auto Get()
@@ -170,6 +177,12 @@ struct DummyPort
 
 using Strategy = SemiDynamicSingleInstantiationStrategy<Proxy, ProxyImpl, MwComProxy, DummyPort>;
 using StrategyWithCtorPortIdentifier = SemiDynamicSingleInstantiationStrategy<Proxy, ProxyImpl, MwComProxy>;
+using StrategyWithProxyImplArgument =
+    SemiDynamicSingleInstantiationStrategy<Proxy, ProxyImplWithArgument, MwComProxy, DummyPort, std::size_t>;
+using StrategyWithCtorPortIdentifierAndProxyImplArgument =
+    SemiDynamicSingleInstantiationStrategy<Proxy, ProxyImplWithArgument, MwComProxy, void, std::size_t>;
+
+constexpr std::size_t kProxyImplArgument{42U};
 
 class SemiDynamicSingleInstantiationStrategyFixture : public ::testing::Test
 {
@@ -328,6 +341,47 @@ TEST_F(SemiDynamicSingleInstantiationStrategyFixture, StopFindWillBeCalledOnDest
     EXPECT_EQ(stop_find_service_invocations, 0U);
     strategy.reset();
     EXPECT_EQ(stop_find_service_invocations, 1U);
+}
+
+TEST_F(SemiDynamicSingleInstantiationStrategyFixture,
+       CanConstructWithProxyImplArgumentAndPortIdentifierTemplateArgument)
+{
+    StrategyWithProxyImplArgument strategy{kAdditionalShmSizeBytes, kProxyImplArgument};
+
+    const auto& port_identifier = strategy.GetPortIdentifier();
+
+    EXPECT_EQ(port_identifier, DummyPort::Get());
+}
+
+TEST_F(SemiDynamicSingleInstantiationStrategyFixture,
+       CanConstructWithProxyImplArgumentAndPortIdentifierConstructorArgument)
+{
+    StrategyWithCtorPortIdentifierAndProxyImplArgument strategy{
+        std::string{kPortIdentifierString}, kAdditionalShmSizeBytes, kProxyImplArgument};
+
+    const auto& port_identifier = strategy.GetPortIdentifier();
+
+    EXPECT_EQ(port_identifier, kPortIdentifierString);
+}
+
+TEST_F(SemiDynamicSingleInstantiationStrategyFixture, MoveConstructionWithProxyImplArgumentKeepsPortIdentifier)
+{
+    StrategyWithProxyImplArgument strategy{kAdditionalShmSizeBytes, kProxyImplArgument};
+
+    StrategyWithProxyImplArgument moved_strategy{std::move(strategy)};
+
+    EXPECT_EQ(moved_strategy.GetPortIdentifier(), DummyPort::Get());
+}
+
+TEST_F(SemiDynamicSingleInstantiationStrategyFixture, CallingFindWithProxyImplArgumentWillCallStartFindService)
+{
+    EXPECT_CALL(proxy_mock, StartFindService(_, kInstanceSpecifier)).Times(1);
+
+    StrategyWithProxyImplArgument strategy{kAdditionalShmSizeBytes, kProxyImplArgument};
+
+    strategy.StartFind(CreateBuilderCallback());
+
+    EXPECT_EQ(found_invocations, 0U);
 }
 
 }  // namespace

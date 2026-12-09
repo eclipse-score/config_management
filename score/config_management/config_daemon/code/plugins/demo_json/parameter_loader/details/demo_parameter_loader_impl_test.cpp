@@ -13,8 +13,8 @@
 #include "score/config_management/config_daemon/code/plugins/demo_json/parameter_loader/details/demo_parameter_loader_impl.h"
 
 #include "score/config_management/config_daemon/code/data_model/details/parameterset_collection_impl.h"
-#include "score/config_management/config_daemon/code/data_model/parameterset_collection_mock.h"
 #include "score/config_management/config_daemon/code/data_model/error/error.h"
+#include "score/config_management/config_daemon/code/data_model/parameterset_collection_mock.h"
 #include "score/json/json_literals.h"
 #include "score/json/json_parser.h"
 
@@ -36,6 +36,7 @@ namespace test
 {
 
 using ::score::config_management::config_daemon::data_model::DataModelError;
+using ::score::config_management::config_daemon::data_model::ParameterSetCollectionMock;
 
 using score::json::literals::operator""_json;
 using ::testing::_;
@@ -184,7 +185,7 @@ TEST(DemoParameterLoaderImplTest, LoadParameterDataFailsWhenInsertFails)
     auto json_any = R"({"parameterSets": {"DemoSet": {"parameters": {"ParamA": {"initValue": 1}}}}})"_json;
     DemoParameterLoaderImpl loader{std::move(json_any)};
 
-    auto collection = std::make_shared<data_model::ParameterSetCollectionMock>();
+    auto collection = std::make_shared<ParameterSetCollectionMock>();
     EXPECT_CALL(*collection, Insert(_, _, _)).WillOnce(::testing::Return(Err()));
 
     EXPECT_FALSE(loader.LoadParameterData(collection));
@@ -195,7 +196,7 @@ TEST(DemoParameterLoaderImplTest, LoadParameterDataFailsWhenSetQualifierFails)
     auto json_any = R"({"parameterSets": {"DemoSet": {"parameters": {"ParamA": {"initValue": 1}}}}})"_json;
     DemoParameterLoaderImpl loader{std::move(json_any)};
 
-    auto collection = std::make_shared<data_model::ParameterSetCollectionMock>();
+    auto collection = std::make_shared<ParameterSetCollectionMock>();
     EXPECT_CALL(*collection, Insert(_, _, _)).WillOnce(::testing::Return(Ok()));
     EXPECT_CALL(*collection, SetParameterSetQualifier(_, _)).WillOnce(::testing::Return(Err()));
 
@@ -207,7 +208,7 @@ TEST(DemoParameterLoaderImplTest, LoadParameterDataFailsWhenSetCalibratableFails
     auto json_any = R"({"parameterSets": {"DemoSet": {"parameters": {"ParamA": {"initValue": 1}}}}})"_json;
     DemoParameterLoaderImpl loader{std::move(json_any)};
 
-    auto collection = std::make_shared<data_model::ParameterSetCollectionMock>();
+    auto collection = std::make_shared<ParameterSetCollectionMock>();
     EXPECT_CALL(*collection, Insert(_, _, _)).WillOnce(::testing::Return(Ok()));
     EXPECT_CALL(*collection, SetParameterSetQualifier(_, _)).WillOnce(::testing::Return(Ok()));
     EXPECT_CALL(*collection, SetCalibratable(_, true)).WillOnce(::testing::Return(false));

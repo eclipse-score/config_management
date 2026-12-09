@@ -44,7 +44,8 @@ class DemoParameterLoaderImpl final : public DemoParameterLoader
     ~DemoParameterLoaderImpl() override = default;
 
     bool LoadParameterData(
-        const std::shared_ptr<data_model::IParameterSetCollection> parameter_set_collection) override;
+        const std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection>
+            parameter_set_collection) override;
 
   private:
     score::Result<score::json::Any> demo_parameters_data_;

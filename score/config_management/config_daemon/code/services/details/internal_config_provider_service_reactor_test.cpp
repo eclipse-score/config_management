@@ -11,9 +11,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // *******************************************************************************
 
-#include "score/config_management/config_daemon/code/data_model/parameterset_collection_mock.h"
 #include "score/config_management/config_daemon/code/services/details/internal_config_provider_service_reactor_impl.h"
 #include "score/config_management/config_daemon/code/data_model/error/error.h"
+#include "score/config_management/config_daemon/code/data_model/parameterset_collection_mock.h"
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
@@ -26,6 +26,7 @@ namespace config_daemon
 {
 
 using ::score::config_management::config_daemon::data_model::DataModelError;
+using ::score::config_management::config_daemon::data_model::ParameterSetCollectionMock;
 
 using testing::Return;
 
@@ -34,7 +35,7 @@ class InternalConfigProviderReactorTest : public ::testing::Test
   protected:
     void SetUp() override
     {
-        parameterset_collection_mock_ = std::make_shared<data_model::ParameterSetCollectionMock>();
+        parameterset_collection_mock_ = std::make_shared<ParameterSetCollectionMock>();
     }
 
     void TearDown() override
@@ -42,7 +43,7 @@ class InternalConfigProviderReactorTest : public ::testing::Test
         parameterset_collection_mock_.reset();
     }
 
-    std::shared_ptr<data_model::ParameterSetCollectionMock> parameterset_collection_mock_;
+    std::shared_ptr<ParameterSetCollectionMock> parameterset_collection_mock_;
 };
 
 TEST_F(InternalConfigProviderReactorTest, GetParameterSetSucceeds)

@@ -61,14 +61,12 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     include_prefix = "score/config_management/config_provider/code/config_provider/factory",
     strip_include_prefix = "fake",
-    visibility = [
-        "//score/config_management/config_provider:__subpackages__",
-    ],
+    visibility = ["//score/config_management/config_provider:__subpackages__"],
     deps = [
-        ":buffer_size_report",
         "//score/config_management/config_provider/code/config_provider",
         "//score/config_management/config_provider/code/config_provider:config_provider_mock",
         "//score/config_management/config_provider/code/config_provider/error",
+        "//score/config_management/config_provider/code/config_provider/factory:buffer_size_report",
         "//score/config_management/config_provider/code/persistency",
         "//score/config_management/config_provider/code/proxies:internal_config_provider",
         "@googletest//:gtest",
@@ -90,9 +88,9 @@ cc_library(
         "//score/config_management/config_provider:__subpackages__",
     ],
     deps = [
-        ":buffer_size_report",
         ":semi_dynamic_single_instantiation_strategy",
         "//score/config_management/config_provider/code/config_provider/details",
+        "//score/config_management/config_provider/code/config_provider/factory:buffer_size_report",
         "//score/config_management/config_provider/code/persistency/details",
         "//score/config_management/config_provider/code/proxies/details:details_mw_com",
         "@score_baselibs//score/json",

@@ -31,8 +31,12 @@ namespace config_management
 namespace config_daemon
 {
 
+using ::score::config_management::config_daemon::common::JsonHelper;
+using ::score::config_management::config_daemon::fault_event_reporter::FaultEventReporter;
+using ::score::config_management::config_daemon::fault_event_reporter::IFaultEventReporter;
+
 InfrastructureFactoryImpl::InfrastructureFactoryImpl()
-    : InfrastructureFactory{}, json_helper_{std::make_shared<common::JsonHelper>()}
+    : InfrastructureFactory{}, json_helper_{std::make_shared<JsonHelper>()}
 {
 }
 
@@ -57,9 +61,9 @@ InfrastructureFactoryImpl::CreateParameterSetCollectionManager(std::vector<std::
         std::move(primary_collection), plugins, std::move(storage));
 }
 
-std::shared_ptr<fault_event_reporter::IFaultEventReporter> InfrastructureFactoryImpl::CreateFaultEventReporter() const
+std::shared_ptr<IFaultEventReporter> InfrastructureFactoryImpl::CreateFaultEventReporter() const
 {
-    return std::make_shared<fault_event_reporter::FaultEventReporter>();
+    return std::make_shared<FaultEventReporter>();
 }
 
 }  // namespace config_daemon

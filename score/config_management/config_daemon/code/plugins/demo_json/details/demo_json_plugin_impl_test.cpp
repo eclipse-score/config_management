@@ -39,6 +39,7 @@ namespace test
 {
 
 using score::json::literals::operator""_json;
+using ::score::config_management::config_daemon::InitialQualifierContainerMock;
 using ::testing::_;
 using ::testing::ByMove;
 using ::testing::Return;

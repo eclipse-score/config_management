@@ -48,14 +48,17 @@ class DemoJsonPluginImpl final : public IPlugin
     score::Result<void> Initialize() override;
     void Deinitialize() noexcept override;
 
-    std::int32_t Run(std::shared_ptr<data_model::IParameterSetCollectionManager> parameterset_collection_manager,
-                     LastUpdatedParameterSetSender cbk_send_last_updated_parameter_set,
-                     InitialQualifierContainer& initial_qualifier_container,
-                     score::cpp::stop_token stop_token,
-                     std::shared_ptr<fault_event_reporter::IFaultEventReporter> fault_event_reporter) override;
+    std::int32_t Run(
+        std::shared_ptr<data_model::IParameterSetCollectionManager> parameterset_collection_manager,
+        LastUpdatedParameterSetSender cbk_send_last_updated_parameter_set,
+        InitialQualifierContainer& initial_qualifier_container,
+        score::cpp::stop_token stop_token,
+        std::shared_ptr<::score::config_management::config_daemon::fault_event_reporter::IFaultEventReporter>
+            fault_event_reporter) override;
 
     score::Result<void> ParameterSetCollectionUpdateStart(
-        data_model::IParameterSetCollection& parameter_set_collection) override;
+        ::score::config_management::config_daemon::data_model::IParameterSetCollection& parameter_set_collection)
+        override;
 
   private:
     std::unique_ptr<score::json::IJsonParser> json_parser_;

@@ -136,6 +136,15 @@ class Field
   public:
     Field(Base& base, const char*) : state_{base.GetState()} {}
 
+    score::Result<score::mw::com::MethodReturnTypePtr<T>> Get()
+    {
+        if (!state_->initial_qualifier_state_samples.empty())
+        {
+            current_value_ = state_->initial_qualifier_state_samples.back();
+        }
+        return score::mw::com::MethodReturnTypePtr<T>{current_value_, get_active_, 0U};
+    }
+
     score::Result<void> Subscribe(const std::size_t)
     {
         ++state_->initial_qualifier_state_subscriptions;
@@ -163,6 +172,8 @@ class Field
 
   private:
     std::shared_ptr<State> state_;
+    T current_value_{};
+    bool get_active_{false};
 };
 
 template <typename Signature>
@@ -215,7 +226,7 @@ struct Trait
     using Base = fake_proxy_detail::Base;
     template <typename T>
     using Event = fake_proxy_detail::Event<T>;
-    template <typename T>
+    template <typename T, typename... Tags>
     using Field = fake_proxy_detail::Field<T>;
     template <typename Signature>
     using Method = fake_proxy_detail::Method<Signature>;

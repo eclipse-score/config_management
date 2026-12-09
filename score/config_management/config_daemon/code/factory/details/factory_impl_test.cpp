@@ -13,10 +13,10 @@
 
 #include "score/config_management/config_daemon/code/factory/details/factory_impl.h"
 #include "score/config_management/config_daemon/code/data_model/details/parameterset_collection_impl.h"
-#include "score/config_management/config_daemon/code/data_model/parameterset_collection.h"
-#include "score/config_management/config_daemon/code/data_model/parameterset_collection_mock.h"
 #include "score/config_management/config_daemon/code/services/details/internal_config_provider_service_impl.h"
 #include "score/config_management/config_daemon/code/services/internal_config_provider_service_mock.h"
+#include "score/config_management/config_daemon/code/data_model/parameterset_collection.h"
+#include "score/config_management/config_daemon/code/data_model/parameterset_collection_mock.h"
 
 #include "score/mw/service/provided_services_container.h"
 

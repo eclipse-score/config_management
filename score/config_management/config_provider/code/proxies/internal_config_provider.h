@@ -13,9 +13,9 @@
 #ifndef SCORE_CONFIG_MANAGEMENT_CONFIG_PROVIDER_CODE_PROXIES_INTERNAL_CONFIG_PROVIDER_H
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_PROVIDER_CODE_PROXIES_INTERNAL_CONFIG_PROVIDER_H
 
-#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/config_management/config_provider/code/config_provider/initial_qualifier_state_types.h"
 
+#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/json/any.h"
 
 #include <score/callback.hpp>
@@ -49,9 +49,10 @@ class IInternalConfigProvider
     IInternalConfigProvider& operator=(const IInternalConfigProvider&) & = delete;
     IInternalConfigProvider& operator=(IInternalConfigProvider&&) = delete;
 
-    virtual score::Result<score::json::Any> GetParameterSet(const std::string_view set_name,
-                                                            const std::chrono::milliseconds timeout,
-                                                            const AdditionalShmSizing& sizing) const = 0;
+    virtual score::Result<score::json::Any> GetParameterSet(
+        const std::string_view set_name,
+        const std::chrono::milliseconds timeout,
+        const score::config_management::config_provider::AdditionalShmSizing& sizing) const = 0;
 
     virtual bool TrySubscribeToLastUpdatedParameterSetEvent(const score::cpp::stop_token& stop_token,
                                                             OnChangedParameterSetCallback&& callback) = 0;

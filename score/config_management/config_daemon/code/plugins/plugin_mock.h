@@ -41,11 +41,12 @@ class PluginMock final : public IPlugin
                  LastUpdatedParameterSetSender cbk_send_last_updated_parameter_set,
                  InitialQualifierContainer& initial_qualifier_container,
                  score::cpp::stop_token stop_token,
-                 std::shared_ptr<fault_event_reporter::IFaultEventReporter> fault_event_reporter),
+                 std::shared_ptr<::score::config_management::config_daemon::fault_event_reporter::IFaultEventReporter>
+                     fault_event_reporter),
                 (override));
     MOCK_METHOD(score::Result<void>,
                 ParameterSetCollectionUpdateStart,
-                (data_model::IParameterSetCollection&),
+                (::score::config_management::config_daemon::data_model::IParameterSetCollection&),
                 (override));
 };
 
