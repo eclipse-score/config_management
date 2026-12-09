@@ -15,6 +15,7 @@
 #include "score/config_management/config_daemon/code/data_model/details/parameterset_collection_impl.h"
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_mock.h"
 #include "score/config_management/config_daemon/code/data_model/error/error.h"
+#include "score/json/json_literals.h"
 #include "score/json/json_parser.h"
 
 #include <gmock/gmock.h>
@@ -36,7 +37,7 @@ namespace test
 
 using ::score::config_management::config_daemon::data_model::DataModelError;
 
-using score::json::operator""_json;
+using score::json::literals::operator""_json;
 using ::testing::_;
 
 score::Result<void> Ok()

@@ -17,6 +17,7 @@
 #include "score/config_management/config_daemon/code/initial_qualifier_container/initial_qualifier_container_mock.h"
 
 #include "score/json/i_json_parser_mock.h"
+#include "score/json/json_literals.h"
 #include "score/json/json_parser.h"
 
 #include <gmock/gmock.h>
@@ -37,7 +38,7 @@ namespace demo_json
 namespace test
 {
 
-using score::json::operator""_json;
+using score::json::literals::operator""_json;
 using ::testing::_;
 using ::testing::ByMove;
 using ::testing::Return;
