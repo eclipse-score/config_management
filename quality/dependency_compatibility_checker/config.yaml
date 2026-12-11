@@ -32,19 +32,19 @@ dependencies:
     versions:
       - version: "current"
       - version: "latest"
-      # baselibs main loads @score_tooling in score/mw/log/BUILD, but declares score_tooling as a
-      # dev_dependency, which is not visible when baselibs is a dependency. Orange until fixed upstream.
       - version: "main"
         branch: "main"
-        patches: ["//quality/dependency_compatibility_checker/patches:baselibs_main_score_tooling_not_dev.patch"]
-        patch_strip: 1
   score_logging:
     remote: "https://github.com/eclipse-score/logging.git"
     versions:
       - version: "current"
       - version: "latest"
+      # logging main (286c9f45) declares score_baselibs without a version and pins it with a
+      # git_override, which Bazel ignores when logging is a dependency. Orange until fixed upstream.
       - version: "main"
         branch: "main"
+        patches: ["//quality/dependency_compatibility_checker/patches:logging_main_baselibs_version.patch"]
+        patch_strip: 1
   score_communication:
     # MODULE.bazel pins a commit newer than the latest release, so `latest` would only test an
     # older API. The baseline is that pin, the candidate is the head of main.
