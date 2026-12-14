@@ -19,20 +19,6 @@ cc_library(
     ],
 )
 
-label_flag(
-    name = "buffer_size_report_path",
-    build_setting_default = ":default_buffer_size_report_path",
-    visibility = ["//visibility:private"],
-)
-
-cc_library(
-    name = "default_buffer_size_report_path",
-    hdrs = ["default_path/buffer_size_report_path.h"],
-    include_prefix = "score/config_management/config_provider/code/config_provider/factory/path_config",
-    strip_include_prefix = "default_path",
-    visibility = ["//visibility:private"],
-)
-
 cc_library(
     name = "buffer_size_report",
     srcs = ["buffer_size_report.cpp"],
@@ -43,7 +29,6 @@ cc_library(
         "//score/config_management/config_provider:__subpackages__",
     ],
     deps = [
-        ":buffer_size_report_path",
         "//score/config_management/config_provider/code/config_provider/error",
         "//score/config_management/lib/mw_com_types:internal_config_provider_type",
         "@score_baselibs//score/json",
