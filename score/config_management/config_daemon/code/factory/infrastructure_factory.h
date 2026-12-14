@@ -15,8 +15,8 @@
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_FACTORY_INFRASTRUCTURE_FACTORY_H
 
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager.h"
-#include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter.h"
 #include "score/config_management/config_daemon/code/plugins/plugin.h"
+#include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter.h"
 
 #include <memory>
 #include <vector>
@@ -41,7 +41,8 @@ class InfrastructureFactory
 
     virtual std::shared_ptr<data_model::IParameterSetCollectionManager> CreateParameterSetCollectionManager(
         std::vector<std::shared_ptr<IPlugin>>& plugins) const = 0;
-    virtual std::shared_ptr<fault_event_reporter::IFaultEventReporter> CreateFaultEventReporter() const = 0;
+    virtual std::shared_ptr<::score::config_management::config_daemon::fault_event_reporter::IFaultEventReporter>
+    CreateFaultEventReporter() const = 0;
 };
 
 }  // namespace config_daemon

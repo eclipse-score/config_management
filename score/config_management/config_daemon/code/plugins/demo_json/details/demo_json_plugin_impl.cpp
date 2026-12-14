@@ -28,6 +28,10 @@ namespace config_daemon
 {
 namespace demo_json
 {
+
+using ::score::config_management::config_daemon::data_model::IParameterSetCollection;
+using ::score::config_management::config_daemon::fault_event_reporter::IFaultEventReporter;
+
 namespace
 {
 constexpr std::string_view kDemoParametersPath = "etc/demo_parameters.json";
@@ -51,7 +55,7 @@ std::int32_t DemoJsonPluginImpl::Run(
     [[maybe_unused]] LastUpdatedParameterSetSender,
     [[maybe_unused]] InitialQualifierContainer& initial_qualifier_container,
     [[maybe_unused]] score::cpp::stop_token,
-    [[maybe_unused]] std::shared_ptr<fault_event_reporter::IFaultEventReporter>)
+    [[maybe_unused]] std::shared_ptr<IFaultEventReporter>)
 {
     logger_.LogInfo() << "DemoJson::" << __func__ << "Start loading JSON file: " << kDemoParametersPath;
     if (json_parser_ == nullptr)
@@ -73,7 +77,7 @@ std::int32_t DemoJsonPluginImpl::Run(
 }
 
 score::Result<void> DemoJsonPluginImpl::ParameterSetCollectionUpdateStart(
-    data_model::IParameterSetCollection& parameter_set_collection)
+    IParameterSetCollection& parameter_set_collection)
 {
     score::cpp::ignore = parameter_set_collection;
     return {};

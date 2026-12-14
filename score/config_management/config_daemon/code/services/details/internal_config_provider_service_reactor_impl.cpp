@@ -22,8 +22,10 @@ namespace config_management
 namespace config_daemon
 {
 
+using ::score::config_management::config_daemon::data_model::IReadOnlyParameterSetCollection;
+
 InternalConfigProviderServiceReactorImpl::InternalConfigProviderServiceReactorImpl(
-    std::shared_ptr<data_model::IReadOnlyParameterSetCollection> read_only_parameter_data_interface)
+    std::shared_ptr<IReadOnlyParameterSetCollection> read_only_parameter_data_interface)
     : InternalConfigProviderServiceReactor(),
       read_only_parameter_data_interface_{std::move(read_only_parameter_data_interface)}
 {

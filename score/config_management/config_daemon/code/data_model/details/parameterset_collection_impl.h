@@ -34,8 +34,11 @@ namespace config_daemon
 namespace data_model
 {
 
+using ::score::config_management::config_daemon::ParameterSetQualifier;
+
 class ParameterSet;
-class ParameterSetCollection final : public IParameterSetCollection
+class ParameterSetCollection final
+    : public ::score::config_management::config_daemon::data_model::IParameterSetCollection
 {
   public:
     ParameterSetCollection() noexcept;
@@ -59,11 +62,9 @@ class ParameterSetCollection final : public IParameterSetCollection
     score::Result<void> UpdateParameterSet(const score::cpp::string_view set_name, const score::cpp::string_view set) override;
     bool SetCalibratable(const score::cpp::string_view set_name, const bool is_calibratable) const noexcept override;
 
-    score::Result<score::config_management::config_daemon::ParameterSetQualifier> GetParameterSetQualifier(
-        const score::cpp::string_view set_name) const override;
-    score::Result<void> SetParameterSetQualifier(
-        const score::cpp::string_view set_name,
-        const score::config_management::config_daemon::ParameterSetQualifier qualifier) override;
+    score::Result<ParameterSetQualifier> GetParameterSetQualifier(const score::cpp::string_view set_name) const override;
+    score::Result<void> SetParameterSetQualifier(const score::cpp::string_view set_name,
+                                                 const ParameterSetQualifier qualifier) override;
 
     score::Result<score::json::Object> GetParameterSetCollectionAsJson() const noexcept override;
 

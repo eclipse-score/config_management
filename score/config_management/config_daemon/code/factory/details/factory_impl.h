@@ -38,13 +38,15 @@ class FactoryImpl final : public Factory
     FactoryImpl& operator=(const FactoryImpl&) = delete;
 
     mw::service::ProvidedServicesContainer CreateInternalConfigProviderService(
-        const std::shared_ptr<data_model::IParameterSetCollection> read_only_parameter_data_interface) const override;
+        const std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection>
+            read_only_parameter_data_interface) const override;
     LastUpdatedParameterSetSender CreateLastUpdatedParameterSetSender(
         mw::service::ProvidedServicesContainer& services) override;
 
     std::shared_ptr<data_model::IParameterSetCollectionManager> CreateParameterSetCollectionManager(
         std::vector<std::shared_ptr<IPlugin>>& plugins) const override;
-    std::shared_ptr<fault_event_reporter::IFaultEventReporter> CreateFaultEventReporter() const override;
+    std::shared_ptr<::score::config_management::config_daemon::fault_event_reporter::IFaultEventReporter>
+    CreateFaultEventReporter() const override;
 
     std::unique_ptr<IPluginCollector> CreatePluginCollector() const override;
 

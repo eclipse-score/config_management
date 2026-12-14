@@ -14,7 +14,6 @@
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_PROVIDER_CODE_CONFIG_PROVIDER_FACTORY_FACTORY_MW_COM_H
 
 #include "score/config_management/config_provider/code/config_provider/details/config_provider_impl.h"
-#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/config_management/config_provider/code/config_provider/factory/semi_dynamic_single_instantiation_strategy.h"
 #include "score/config_management/config_provider/code/persistency/details/persistency_impl.h"
 #include "score/config_management/config_provider/code/proxies/details/internal_config_provider_impl.h"
@@ -24,6 +23,7 @@
 #include "score/mw/service/proxy_needs.h"
 #include "score/mw/service/proxy_needs_factory.h"
 
+#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/json/json_parser.h"
 #include "score/mw/log/logger.h"
 
@@ -85,7 +85,8 @@ class [[deprecated(
         const score::cpp::pmr::vector<std::string_view>& initial_parameter_set_name_list,
         score::cpp::pmr::memory_resource* const memory_resource = score::cpp::pmr::get_default_resource(),
         AvailabilityNotificationCallback&& callback = []() noexcept {},  // LCOV_EXCL_LINE tooling issue
-        std::string_view buffer_size_report_path = kDefaultBufferSizeReportPath) const
+        std::string_view buffer_size_report_path =
+            score::config_management::config_provider::kDefaultBufferSizeReportPath) const
     {
         return CreateInternal<InternalConfigProviderPort>(token,
                                                           timeout,
@@ -111,7 +112,8 @@ class [[deprecated(
         StrategyFactory make_strategy = MakeDefaultStrategyFactory<InternalConfigProviderPort>(),
         score::cpp::pmr::memory_resource* const memory_resource = score::cpp::pmr::get_default_resource(),
         AvailabilityNotificationCallback&& callback = []() noexcept {},  // LCOV_EXCL_LINE tooling issue
-        std::string_view buffer_size_report_path = kDefaultBufferSizeReportPath) const
+        std::string_view buffer_size_report_path =
+            score::config_management::config_provider::kDefaultBufferSizeReportPath) const
     {
         return CreateInternal<InternalConfigProviderPort>(token,
                                                           timeout,
@@ -133,7 +135,8 @@ class [[deprecated(
         const score::cpp::pmr::vector<std::string_view>& initial_parameter_set_name_list,
         score::cpp::pmr::memory_resource* const memory_resource = score::cpp::pmr::get_default_resource(),
         AvailabilityNotificationCallback&& callback = []() noexcept {},  // LCOV_EXCL_LINE tooling issue
-        std::string_view buffer_size_report_path = kDefaultBufferSizeReportPath) const
+        std::string_view buffer_size_report_path =
+            score::config_management::config_provider::kDefaultBufferSizeReportPath) const
     {
         return CreateInternal<InternalConfigProviderPort>(token,
                                                           std::chrono::milliseconds(0U),
@@ -159,15 +162,16 @@ class [[deprecated(
         score::cpp::pmr::memory_resource* const memory_resource = score::cpp::pmr::get_default_resource(),
         AvailabilityNotificationCallback&& callback = []() noexcept {}) const  // LCOV_EXCL_LINE tooling issue
     {
-        return CreateInternal<InternalConfigProviderPort>(token,
-                                                          timeout,
-                                                          max_samples_limit,
-                                                          polling_cycle_interval,
-                                                          memory_resource,
-                                                          std::move(callback),
-                                                          score::cpp::pmr::make_unique<PersistencyImpl>(memory_resource),
-                                                          score::cpp::nullopt,
-                                                          kDefaultBufferSizeReportPath);
+        return CreateInternal<InternalConfigProviderPort>(
+            token,
+            timeout,
+            max_samples_limit,
+            polling_cycle_interval,
+            memory_resource,
+            std::move(callback),
+            score::cpp::pmr::make_unique<PersistencyImpl>(memory_resource),
+            score::cpp::nullopt,
+            score::config_management::config_provider::kDefaultBufferSizeReportPath);
     }
 
     template <typename InternalConfigProviderPort>
@@ -183,15 +187,16 @@ class [[deprecated(
         score::cpp::pmr::memory_resource* const memory_resource = score::cpp::pmr::get_default_resource(),
         AvailabilityNotificationCallback&& callback = []() noexcept {}) const  // LCOV_EXCL_LINE tooling issue
     {
-        return CreateInternal<InternalConfigProviderPort>(token,
-                                                          std::chrono::milliseconds(0U),
-                                                          max_samples_limit,
-                                                          polling_cycle_interval,
-                                                          memory_resource,
-                                                          std::move(callback),
-                                                          std::move(persistency),
-                                                          score::cpp::nullopt,
-                                                          kDefaultBufferSizeReportPath);
+        return CreateInternal<InternalConfigProviderPort>(
+            token,
+            std::chrono::milliseconds(0U),
+            max_samples_limit,
+            polling_cycle_interval,
+            memory_resource,
+            std::move(callback),
+            std::move(persistency),
+            score::cpp::nullopt,
+            score::config_management::config_provider::kDefaultBufferSizeReportPath);
     }
 
     template <typename InternalConfigProviderPort>
@@ -205,15 +210,16 @@ class [[deprecated(
         score::cpp::pmr::memory_resource* const memory_resource = score::cpp::pmr::get_default_resource(),
         AvailabilityNotificationCallback&& callback = []() noexcept {}) const  // LCOV_EXCL_LINE tooling issue
     {
-        return CreateInternal<InternalConfigProviderPort>(token,
-                                                          timeout,
-                                                          score::cpp::nullopt,
-                                                          score::cpp::nullopt,
-                                                          memory_resource,
-                                                          std::move(callback),
-                                                          score::cpp::pmr::make_unique<PersistencyImpl>(memory_resource),
-                                                          score::cpp::nullopt,
-                                                          kDefaultBufferSizeReportPath);
+        return CreateInternal<InternalConfigProviderPort>(
+            token,
+            timeout,
+            score::cpp::nullopt,
+            score::cpp::nullopt,
+            memory_resource,
+            std::move(callback),
+            score::cpp::pmr::make_unique<PersistencyImpl>(memory_resource),
+            score::cpp::nullopt,
+            score::config_management::config_provider::kDefaultBufferSizeReportPath);
     }
 
     template <typename InternalConfigProviderPort>
@@ -227,15 +233,16 @@ class [[deprecated(
         score::cpp::pmr::memory_resource* const memory_resource = score::cpp::pmr::get_default_resource(),
         AvailabilityNotificationCallback&& callback = []() noexcept {}) const  // LCOV_EXCL_LINE tooling issue
     {
-        return CreateInternal<InternalConfigProviderPort>(token,
-                                                          std::chrono::milliseconds(0U),
-                                                          score::cpp::nullopt,
-                                                          score::cpp::nullopt,
-                                                          memory_resource,
-                                                          std::move(callback),
-                                                          std::move(persistency),
-                                                          score::cpp::nullopt,
-                                                          kDefaultBufferSizeReportPath);
+        return CreateInternal<InternalConfigProviderPort>(
+            token,
+            std::chrono::milliseconds(0U),
+            score::cpp::nullopt,
+            score::cpp::nullopt,
+            memory_resource,
+            std::move(callback),
+            std::move(persistency),
+            score::cpp::nullopt,
+            score::config_management::config_provider::kDefaultBufferSizeReportPath);
     }
 
     /// @brief Builds the `StrategyFactory` used by production code: constructs a
@@ -288,10 +295,11 @@ class [[deprecated(
         // whose coding parameter set names routinely exceed it - so this must be computed from
         // buffer_size_report.json rather than a fixed constant.
         const auto shm_sizing_result =
-            BufferSizeReport::GetMaxBufferSizeInfo(initial_parameter_set_name_list,
-                                                   memory_resource,
-                                                   std::make_shared<score::json::JsonParser>(),
-                                                   buffer_size_report_path);
+            score::config_management::config_provider::BufferSizeReport::GetMaxBufferSizeInfo(
+                initial_parameter_set_name_list,
+                memory_resource,
+                std::make_shared<score::json::JsonParser>(),
+                buffer_size_report_path);
         // Falling back to conservative default sizes (rather than returning nullptr) keeps ConfigProvider usable
         // even if buffer_size_report.json is missing or malformed. kMinParameterSetContentBufferSize is a true
         // floor - always big enough for the skeleton's sentinel content - but there is no equivalent bound for
@@ -300,7 +308,8 @@ class [[deprecated(
         // the name length to 0 instead reserves no guessed space for it, so GetParameterSet() calls will fail
         // cleanly and gracefully per-call (handled by the existing proxy error path) instead of the whole
         // ConfigProvider failing to come up.
-        AdditionalShmSizing shm_sizing{config_daemon::mw_com_icp_types::kMinParameterSetContentBufferSize, 0U};
+        score::config_management::config_provider::AdditionalShmSizing shm_sizing{
+            config_daemon::mw_com_icp_types::kMinParameterSetContentBufferSize, 0U};
         if (!shm_sizing_result.has_value())
         {
             logger_.LogError() << "ConfigProviderFactory::" << __func__

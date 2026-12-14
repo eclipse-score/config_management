@@ -14,7 +14,6 @@
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_PROVIDER_CODE_CONFIG_PROVIDER_DETAILS_CONFIG_PROVIDER_IMPL_H
 
 #include "score/config_management/config_provider/code/config_provider/config_provider.h"
-#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/config_management/config_provider/code/config_provider/initial_qualifier_state_types.h"
 #include "score/config_management/config_provider/code/parameter_set/parameter_set.h"
 #include "score/config_management/config_provider/code/persistency/persistency.h"
@@ -22,6 +21,7 @@
 
 #include "score/mw/service/proxy_data.h"
 #include "score/concurrency/condition_variable.h"
+#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/mw/log/logger.h"
 #include "score/string_manipulation/string_comparison_adaptor.h"
 
@@ -94,7 +94,8 @@ class ConfigProviderImpl final : public ConfigProvider
                        AvailabilityNotificationCallback callback,
                        score::cpp::pmr::unique_ptr<Persistency> persistency,
                        score::cpp::optional<score::cpp::pmr::vector<std::string_view>> initial_parameter_set_name_list = score::cpp::nullopt,
-                       AdditionalShmSizing sizing = AdditionalShmSizing{});
+                       score::config_management::config_provider::AdditionalShmSizing sizing =
+                           score::config_management::config_provider::AdditionalShmSizing{});
 
   private:
     void SetupInternalConfigProvider(std::shared_ptr<IInternalConfigProvider> internal_config_provider,
@@ -117,7 +118,7 @@ class ConfigProviderImpl final : public ConfigProvider
     InitialQualifierState initial_qualifier_state_;
     score::cpp::pmr::memory_resource* const memory_resource_;
     std::shared_ptr<IInternalConfigProvider> internal_config_provider_;
-    AdditionalShmSizing sizing_;
+    score::config_management::config_provider::AdditionalShmSizing sizing_;
     mutable std::mutex mutex_;
     score::concurrency::InterruptibleConditionalVariable internal_config_provider_cv_;
     score::cpp::pmr::unique_ptr<Persistency> persistency_;

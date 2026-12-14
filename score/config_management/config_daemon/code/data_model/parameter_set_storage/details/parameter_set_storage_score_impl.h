@@ -33,17 +33,20 @@ namespace data_model
 /// @brief Implementation of IParameterSetStorage for the score build.
 ///        Serializes the collection to JSON, stores the SHA-256 hash via score KVS.
 ///        Flash counter is not applicable on score and is a no-op.
-class ParameterSetStorageScoreImpl final : public IParameterSetStorage
+class ParameterSetStorageScoreImpl final
+    : public ::score::config_management::config_daemon::data_model::IParameterSetStorage
 {
   public:
     /// @brief Construct the storage impl, sharing an opened Kvs instance.
     explicit ParameterSetStorageScoreImpl(std::shared_ptr<score::kvs::Kvs> kvs) noexcept;
 
-    score::Result<void> StoreParameterSetCollection(data_model::IParameterSetCollection& collection) noexcept override;
+    score::Result<void> StoreParameterSetCollection(
+        ::score::config_management::config_daemon::data_model::IParameterSetCollection& collection) noexcept override;
 
     /// @brief LoadParameterSetCollection is not applicable on the SCORE platform (no filesystem access).
     ///        Always returns false to indicate the default parameter set collection is in use.
-    score::Result<bool> LoadParameterSetCollection(data_model::IParameterSetCollection& collection) noexcept override;
+    score::Result<bool> LoadParameterSetCollection(
+        ::score::config_management::config_daemon::data_model::IParameterSetCollection& collection) noexcept override;
 
   private:
     score::Result<std::string> ReadParameterSetCollectionHash() const noexcept;

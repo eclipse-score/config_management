@@ -167,7 +167,7 @@ struct Trait
     using Base = fake_skeleton_detail::Base;
     template <typename T>
     using Event = fake_skeleton_detail::Event<T>;
-    template <typename T>
+    template <typename T, typename... Tags>
     using Field = fake_skeleton_detail::Field<T>;
     template <typename Signature>
     using Method = fake_skeleton_detail::Method<Signature>;

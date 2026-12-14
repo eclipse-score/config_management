@@ -37,6 +37,8 @@ namespace data_model
 namespace test
 {
 
+using ::score::config_management::config_daemon::ParameterSetQualifier;
+
 using ::score::config_management::config_daemon::data_model::DataModelError;
 
 class ParameterSetCollectionFixture : public ::testing::Test
@@ -56,8 +58,8 @@ class ParameterSetCollectionFixture : public ::testing::Test
         ASSERT_TRUE(insert_result.has_value());
         auto set_calibratable_result = parameter_data_->SetCalibratable(set_name_for_update_tests_, true);
         ASSERT_TRUE(set_calibratable_result);
-        auto set_qualifier_result = parameter_data_->SetParameterSetQualifier(
-            set_name_for_update_tests_, score::config_management::config_daemon::ParameterSetQualifier::kUnqualified);
+        auto set_qualifier_result =
+            parameter_data_->SetParameterSetQualifier(set_name_for_update_tests_, ParameterSetQualifier::kUnqualified);
         ASSERT_TRUE(set_qualifier_result.has_value());
     }
 
@@ -488,15 +490,15 @@ TEST_F(ParameterSetCollectionFixture, SetParameterSetQualifier_Success)
 
     auto get_qualifier_result = parameter_data_->GetParameterSetQualifier(set_name_for_update_tests_);
     ASSERT_TRUE(get_qualifier_result.has_value());
-    ASSERT_EQ(get_qualifier_result.value(), score::config_management::config_daemon::ParameterSetQualifier::kUnqualified);
+    ASSERT_EQ(get_qualifier_result.value(), ParameterSetQualifier::kUnqualified);
 
-    auto set_qualifier_result = parameter_data_->SetParameterSetQualifier(
-        set_name_for_update_tests_, score::config_management::config_daemon::ParameterSetQualifier::kQualified);
+    auto set_qualifier_result =
+        parameter_data_->SetParameterSetQualifier(set_name_for_update_tests_, ParameterSetQualifier::kQualified);
     ASSERT_TRUE(set_qualifier_result.has_value());
 
     get_qualifier_result = parameter_data_->GetParameterSetQualifier(set_name_for_update_tests_);
     ASSERT_TRUE(get_qualifier_result.has_value());
-    ASSERT_EQ(get_qualifier_result.value(), score::config_management::config_daemon::ParameterSetQualifier::kQualified);
+    ASSERT_EQ(get_qualifier_result.value(), ParameterSetQualifier::kQualified);
 }
 
 TEST_F(ParameterSetCollectionFixture, GetSetParameterSetQualifier_NonExistentSet)
@@ -514,8 +516,8 @@ TEST_F(ParameterSetCollectionFixture, GetSetParameterSetQualifier_NonExistentSet
     ASSERT_FALSE(get_qualifier_result.has_value());
     ASSERT_EQ(get_qualifier_result.error(), DataModelError::kParameterSetNotFound);
 
-    auto set_qualifier_result = parameter_data_->SetParameterSetQualifier(
-        non_existent_set_name, score::config_management::config_daemon::ParameterSetQualifier::kQualified);
+    auto set_qualifier_result =
+        parameter_data_->SetParameterSetQualifier(non_existent_set_name, ParameterSetQualifier::kQualified);
     ASSERT_FALSE(set_qualifier_result.has_value());
     ASSERT_EQ(set_qualifier_result.error(), DataModelError::kParameterSetNotFound);
 }

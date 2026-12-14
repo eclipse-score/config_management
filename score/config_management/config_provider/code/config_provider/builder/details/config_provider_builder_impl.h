@@ -15,7 +15,6 @@
 
 #include "score/config_management/config_provider/code/config_provider/builder/config_provider_builder.h"
 #include "score/config_management/config_provider/code/config_provider/details/config_provider_impl.h"
-#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/config_management/config_provider/code/config_provider/factory/semi_dynamic_single_instantiation_strategy.h"
 #include "score/config_management/config_provider/code/persistency/details/persistency_impl.h"
 #include "score/config_management/config_provider/code/proxies/details/internal_config_provider_impl.h"
@@ -25,6 +24,7 @@
 #include "score/mw/service/proxy_needs.h"
 #include "score/mw/service/proxy_needs_factory.h"
 
+#include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/json/json_parser.h"
 #include "score/mw/log/logger.h"
 
@@ -190,10 +190,11 @@ class ConfigProviderBuilderImpl final : public ConfigProviderBuilder
         // whose coding parameter set names routinely exceed it - so this must be computed from
         // buffer_size_report.json rather than a fixed constant.
         const auto shm_sizing_result =
-            BufferSizeReport::GetMaxBufferSizeInfo(initial_parameter_set_name_list_,
-                                                   memory_resource_,
-                                                   std::make_shared<score::json::JsonParser>(),
-                                                   buffer_size_report_path_);
+            score::config_management::config_provider::BufferSizeReport::GetMaxBufferSizeInfo(
+                initial_parameter_set_name_list_,
+                memory_resource_,
+                std::make_shared<score::json::JsonParser>(),
+                buffer_size_report_path_);
         // Falling back to conservative default sizes (rather than returning nullptr) keeps ConfigProvider usable
         // even if buffer_size_report.json is missing or malformed. kMinParameterSetContentBufferSize is a true
         // floor - always big enough for the skeleton's sentinel content - but there is no equivalent bound for
@@ -202,7 +203,8 @@ class ConfigProviderBuilderImpl final : public ConfigProviderBuilder
         // the name length to 0 instead reserves no guessed space for it, so GetParameterSet() calls will fail
         // cleanly and gracefully per-call (handled by the existing proxy error path) instead of the whole
         // ConfigProvider failing to come up.
-        AdditionalShmSizing shm_sizing{config_daemon::mw_com_icp_types::kMinParameterSetContentBufferSize, 0U};
+        score::config_management::config_provider::AdditionalShmSizing shm_sizing{
+            config_daemon::mw_com_icp_types::kMinParameterSetContentBufferSize, 0U};
         if (!shm_sizing_result.has_value())
         {
             logger_.LogError() << "ConfigProviderBuilderImpl::" << __func__
@@ -255,7 +257,7 @@ class ConfigProviderBuilderImpl final : public ConfigProviderBuilder
     StrategyFactory make_strategy_{};
     score::cpp::pmr::memory_resource* memory_resource_{score::cpp::pmr::get_default_resource()};
     AvailabilityNotificationCallback callback_{[]() noexcept {}};  // LCOV_EXCL_LINE tooling issue
-    std::string_view buffer_size_report_path_{kDefaultBufferSizeReportPath};
+    std::string_view buffer_size_report_path_{score::config_management::config_provider::kDefaultBufferSizeReportPath};
     bool already_built_{false};
 };
 

@@ -11,8 +11,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // *******************************************************************************
 #include "score/config_management/config_provider/code/config_provider/details/config_provider_impl.h"
-#include "score/config_management/config_provider/code/config_provider/error/error.h"
 #include "score/config_management/config_provider/code/config_provider/initial_qualifier_state_types.h"
+#include "score/config_management/config_provider/code/config_provider/error/error.h"
 
 #include "score/concurrency/future/interruptible_promise.h"
 #include "score/json/json_parser.h"
@@ -55,7 +55,7 @@ ConfigProviderImpl::ConfigProviderImpl(
     AvailabilityNotificationCallback callback,
     score::cpp::pmr::unique_ptr<Persistency> persistency,
     score::cpp::optional<score::cpp::pmr::vector<std::string_view>> initial_parameter_set_name_list,
-    AdditionalShmSizing sizing)
+    score::config_management::config_provider::AdditionalShmSizing sizing)
     : ConfigProvider(),
       logger_{score::mw::log::CreateLogger(std::string_view{"CfgP"})},
       parameter_sets_{ParameterMap::allocator_type{memory_resource}},  // LCOV_EXCL_LINE optimized by compiler

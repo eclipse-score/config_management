@@ -28,6 +28,9 @@ namespace config_daemon
 {
 namespace test
 {
+
+using ::score::config_management::config_daemon::fault_event_reporter::FaultEventReporter;
+
 namespace
 {
 
@@ -91,7 +94,7 @@ TEST_F(TestInfrastructureFactoryScoreImpl, CreateFaultEventReporter)
     const auto reporter = unit_->CreateFaultEventReporter();
 
     // Then the returned reporter instance must be valid
-    auto* proxy_impl = dynamic_cast<fault_event_reporter::FaultEventReporter*>(reporter.get());
+    auto* proxy_impl = dynamic_cast<FaultEventReporter*>(reporter.get());
     ASSERT_NE(nullptr, proxy_impl) << "InfrastructureFactoryImpl did not return a valid FaultEventReporter object";
 }
 

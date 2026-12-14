@@ -27,6 +27,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -63,10 +64,14 @@ constexpr bool IsValidPortIdentifierType() noexcept
 /// @brief Single-instance discovery strategy which supplies an additional shared-memory size when constructing a
 ///         mw::com proxy.
 ///
-/// @note This strategy is specific to `ConfigProvider`'s "semi-dynamic" `get_parameter_set` method which requires an
-///       additional, pre-allocated shared-memory pool. It therefore lives alongside `ConfigProviderFactory` instead
-///       of the generic `mw::service::backend::mw_com` strategies.
-template <typename ProxyBase, typename ProxyImpl, typename MwComProxy, typename PortIdentifier = void>
+/// @note Used for services with "semi-dynamic" methods, which need an additional, pre-allocated shared-memory pool
+///       (ConfigProvider's `get_parameter_set`, ConfigCalibration's `update_parameter_set`).
+/// @tparam ProxyImplArgs Extra arguments passed to `ProxyImpl`'s constructor after the mw::com proxy.
+template <typename ProxyBase,
+          typename ProxyImpl,
+          typename MwComProxy,
+          typename PortIdentifier = void,
+          typename... ProxyImplArgs>
 class SemiDynamicSingleInstantiationStrategy final : public mw::service::FindServiceStrategy<ProxyBase>
 {
     static_assert(std::is_void_v<PortIdentifier> || detail::IsValidPortIdentifierType<PortIdentifier>(),
@@ -81,21 +86,28 @@ class SemiDynamicSingleInstantiationStrategy final : public mw::service::FindSer
     template <typename PortIdentifierProvider = PortIdentifier,
               std::enable_if_t<std::is_void_v<PortIdentifierProvider>, bool> = true>
     explicit SemiDynamicSingleInstantiationStrategy(std::string port_identifier,
-                                                    std::size_t additional_shm_size_bytes) noexcept
-        : port_identifier_{std::move(port_identifier)}, additional_shm_size_bytes_{additional_shm_size_bytes}
+                                                    std::size_t additional_shm_size_bytes,
+                                                    ProxyImplArgs... proxy_impl_args) noexcept
+        : port_identifier_{std::move(port_identifier)},
+          additional_shm_size_bytes_{additional_shm_size_bytes},
+          proxy_impl_args_{std::move(proxy_impl_args)...}
     {
     }
 
     template <typename PortIdentifierProvider = PortIdentifier,
               std::enable_if_t<not(std::is_void_v<PortIdentifierProvider>), bool> = true>
-    explicit SemiDynamicSingleInstantiationStrategy(std::size_t additional_shm_size_bytes)
-        : port_identifier_{PortIdentifier::Get()}, additional_shm_size_bytes_{additional_shm_size_bytes}
+    explicit SemiDynamicSingleInstantiationStrategy(std::size_t additional_shm_size_bytes,
+                                                    ProxyImplArgs... proxy_impl_args)
+        : port_identifier_{PortIdentifier::Get()},
+          additional_shm_size_bytes_{additional_shm_size_bytes},
+          proxy_impl_args_{std::move(proxy_impl_args)...}
     {
     }
 
     SemiDynamicSingleInstantiationStrategy(SemiDynamicSingleInstantiationStrategy&& other) noexcept
         : port_identifier_{std::move(other.port_identifier_)},
           additional_shm_size_bytes_{other.additional_shm_size_bytes_},
+          proxy_impl_args_{std::move(other.proxy_impl_args_)},
           find_service_handle_{std::move(other.find_service_handle_)}
     {
     }
@@ -124,17 +136,22 @@ class SemiDynamicSingleInstantiationStrategy final : public mw::service::FindSer
         class CallbackState
         {
           public:
-            CallbackState(std::unique_ptr<OnServiceFoundCallback>&& callback, const std::size_t additional_shm_size)
-                : on_found{std::move(callback)}, additional_shm_size_bytes{additional_shm_size}
+            CallbackState(std::unique_ptr<OnServiceFoundCallback>&& callback,
+                          const std::size_t additional_shm_size,
+                          std::tuple<ProxyImplArgs...> args)
+                : on_found{std::move(callback)},
+                  additional_shm_size_bytes{additional_shm_size},
+                  proxy_impl_args{std::move(args)}
             {
             }
 
             std::unique_ptr<OnServiceFoundCallback> on_found;
             std::size_t additional_shm_size_bytes;
+            std::tuple<ProxyImplArgs...> proxy_impl_args;
         };
 
         auto on_service_found_callback = [callback_state_ptr = std::make_unique<CallbackState>(
-                                              std::move(on_found), additional_shm_size_bytes_),
+                                              std::move(on_found), additional_shm_size_bytes_, proxy_impl_args_),
                                           this](const score::mw::com::ServiceHandleContainer<HandleType>& handles,
                                                 const score::mw::com::FindServiceHandle find_handle) noexcept {
             std::unique_lock lock_of_callback{mutex_};
@@ -153,8 +170,13 @@ class SemiDynamicSingleInstantiationStrategy final : public mw::service::FindSer
                 }
 
                 lock_of_callback.unlock();
-                std::invoke(*callback_state_ptr->on_found,
-                            std::make_unique<ProxyImpl>(std::make_unique<MwComProxy>(std::move(proxy_result).value())));
+                auto proxy = std::make_unique<MwComProxy>(std::move(proxy_result).value());
+                auto proxy_impl = std::apply(
+                    [&proxy](const auto&... args) {
+                        return std::make_unique<ProxyImpl>(std::move(proxy), args...);
+                    },
+                    callback_state_ptr->proxy_impl_args);
+                std::invoke(*callback_state_ptr->on_found, std::move(proxy_impl));
                 lock_of_callback.lock();
             }
         };
@@ -187,6 +209,7 @@ class SemiDynamicSingleInstantiationStrategy final : public mw::service::FindSer
   private:
     std::string port_identifier_;
     std::size_t additional_shm_size_bytes_;
+    std::tuple<ProxyImplArgs...> proxy_impl_args_;
     std::optional<score::mw::com::FindServiceHandle> find_service_handle_{};
     mutable std::recursive_mutex mutex_;
 };

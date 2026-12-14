@@ -15,9 +15,9 @@
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_PLUGINS_PLUGIN_H
 
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager.h"
+#include "score/config_management/config_daemon/code/services/internal_config_provider_service.h"
 #include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter.h"
 #include "score/config_management/config_daemon/code/initial_qualifier_container/initial_qualifier_container.h"
-#include "score/config_management/config_daemon/code/services/internal_config_provider_service.h"
 #include "score/result/result.h"
 #include <score/stop_token.hpp>
 
@@ -27,6 +27,8 @@ namespace config_management
 {
 namespace config_daemon
 {
+
+using ::score::config_management::config_daemon::InitialQualifierContainer;
 
 class IPlugin
 {
@@ -46,9 +48,11 @@ class IPlugin
         LastUpdatedParameterSetSender cbk_send_last_updated_parameter_set,
         InitialQualifierContainer& initial_qualifier_container,
         score::cpp::stop_token stop_token,
-        std::shared_ptr<fault_event_reporter::IFaultEventReporter> fault_event_reporter) = 0;
+        std::shared_ptr<::score::config_management::config_daemon::fault_event_reporter::IFaultEventReporter>
+            fault_event_reporter) = 0;
 
-    virtual score::Result<void> ParameterSetCollectionUpdateStart(data_model::IParameterSetCollection&) = 0;
+    virtual score::Result<void> ParameterSetCollectionUpdateStart(
+        ::score::config_management::config_daemon::data_model::IParameterSetCollection&) = 0;
 };
 
 }  // namespace config_daemon

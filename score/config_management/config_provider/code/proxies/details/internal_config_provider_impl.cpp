@@ -25,6 +25,8 @@ namespace config_management
 namespace config_provider
 {
 
+using score::config_management::config_provider::ConfigProviderError;
+
 namespace
 {
 constexpr std::size_t kDefaultMaxSamplesLimit{500U};
@@ -84,15 +86,13 @@ InternalConfigProvider::~InternalConfigProvider() noexcept
 {
     logger_.LogDebug() << "InternalConfigProvider::" << __func__;
     polling_thread_.reset();
-    if (proxy_ != nullptr)  // LCOV_EXCL_BR_LINE (impossible to reach the false case in unit test)
-    {
-        proxy_->last_updated_parameter_set.Unsubscribe();
-    }
+    proxy_->last_updated_parameter_set.Unsubscribe();
 }
 
-score::Result<score::json::Any> InternalConfigProvider::GetParameterSet(const std::string_view set_name,
-                                                                        const std::chrono::milliseconds timeout,
-                                                                        const AdditionalShmSizing& sizing) const
+score::Result<score::json::Any> InternalConfigProvider::GetParameterSet(
+    const std::string_view set_name,
+    const std::chrono::milliseconds timeout,
+    const score::config_management::config_provider::AdditionalShmSizing& sizing) const
 {
     logger_.LogDebug() << "InternalConfigProvider::" << __func__ << "[" << set_name << "]: timeout: " << timeout;
 
@@ -182,30 +182,20 @@ bool InternalConfigProvider::TrySubscribeToLastUpdatedParameterSetEvent(const sc
 InitialQualifierState InternalConfigProvider::GetInitialQualifierState(const std::chrono::milliseconds timeout) const
 {
     logger_.LogDebug() << "InternalConfigProvider::" << __func__ << "timeout: " << timeout;
+    // Get() performs a synchronous round-trip call to the skeleton's current field value; there is no
+    // wait/timeout concept at this API level, so `timeout` is not used here.
+    static_cast<void>(timeout);
 
     std::unique_lock<std::mutex> lock{mutex_};
-
-    if (proxy_ != nullptr)
+    auto get_result = proxy_->initial_qualifier_state.Get();
+    if (!get_result.has_value())
     {
-        logger_.LogDebug() << "GetLatestReceivedInitialQualifierState";
-        if ((proxy_->initial_qualifier_state.GetNumNewSamplesAvailable().has_value()) &&
-            (proxy_->initial_qualifier_state.GetNumNewSamplesAvailable().value() > 0))
-        {
-            logger_.LogDebug() << " InternalConfigProviderProxy subscribed update";
-            logger_.LogDebug() << proxy_->initial_qualifier_state.GetNumNewSamplesAvailable().value();
-            score::cpp::ignore = proxy_->initial_qualifier_state.GetNewSamples(
-                [&](const auto& sample) noexcept {
-                    if (sample)
-                    {
-                        logger_.LogDebug() << " InternalConfigProviderProxy found value for LastUpdaterParameterSet";
-                        initial_qualifier_state_ = *sample;
-                    }
-                },
-                1U);
-        }
+        logger_.LogError() << "InternalConfigProvider::" << __func__
+                           << ": Get() failed: " << get_result.error().Message();
+        return Convert(initial_qualifier_state_);
     }
 
-    lock.unlock();
+    initial_qualifier_state_ = *get_result.value();
 
     const auto value_converted = Convert(initial_qualifier_state_);
     logger_.LogInfo() << "InternalConfigProvider::" << __func__ << ": InitialQualifierState: "

@@ -14,10 +14,10 @@
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager_mock.h"
 #include "score/config_management/config_daemon/code/factory/factory.h"
 #include "score/config_management/config_daemon/code/factory/factory_mock.h"
-#include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter_mock.h"
 #include "score/config_management/config_daemon/code/plugins/plugin_collector/plugin_collector_mock.h"
 #include "score/config_management/config_daemon/code/plugins/plugin_mock.h"
 #include "score/config_management/config_daemon/code/services/internal_config_provider_service_mock.h"
+#include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter_mock.h"
 #include "score/os/errno.h"
 #include "score/os/mocklib/stat_mock.h"
 #include "score/result/result.h"
@@ -37,6 +37,7 @@ namespace test
 {
 
 using ::score::config_management::config_daemon::InitialQualifierState;
+using ::score::config_management::config_daemon::fault_event_reporter::FaultEventReporterMock;
 
 namespace
 {
@@ -117,7 +118,7 @@ void ConfigDaemonFixture::FactoryDefaultSetup()
         return mock;
     }));
     ON_CALL(*factory_mock_, CreateFaultEventReporter()).WillByDefault(Invoke([] {
-        return std::make_unique<fault_event_reporter::FaultEventReporterMock>();
+        return std::make_unique<FaultEventReporterMock>();
     }));
     PluginCollectorSetup();
     ON_CALL(*factory_mock_, CreateLastUpdatedParameterSetSender(_)).WillByDefault(Invoke([](auto&&) {
@@ -161,7 +162,7 @@ TEST_F(ConfigDaemonFixture, ConfigDaemonAppInitializeSuccess)
     FactoryDefaultSetup();
     EXPECT_CALL(stat_mock_, umask(score::os::IntegerToMode(0x7FU))).Times(testing::AtLeast(1));
     EXPECT_CALL(*factory_mock_, CreateFaultEventReporter()).WillOnce(Invoke([] {
-        return std::make_unique<fault_event_reporter::FaultEventReporterMock>();
+        return std::make_unique<FaultEventReporterMock>();
     }));
 
     config_daemon_app_ = std::make_unique<score::config_management::config_daemon::ConfigDaemon>(std::move(factory_mock_));

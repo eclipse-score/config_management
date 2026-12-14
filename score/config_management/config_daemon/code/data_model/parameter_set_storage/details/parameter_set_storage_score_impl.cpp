@@ -33,6 +33,8 @@ namespace config_daemon
 namespace data_model
 {
 
+using ::score::config_management::config_daemon::data_model::IParameterSetCollection;
+
 namespace
 {
 constexpr std::string_view kParameterSetHashKvsKey{"ActualParameterHashKey"};
@@ -44,7 +46,7 @@ ParameterSetStorageScoreImpl::ParameterSetStorageScoreImpl(std::shared_ptr<score
 }
 
 score::Result<void> ParameterSetStorageScoreImpl::StoreParameterSetCollection(
-    data_model::IParameterSetCollection& collection) noexcept
+    IParameterSetCollection& collection) noexcept
 {
     // Collect all parameter sets into a JSON object, dropping the runtime-only qualifier.
     score::json::JsonWriter json_writer{};
@@ -121,7 +123,7 @@ score::Result<std::string> ParameterSetStorageScoreImpl::ReadParameterSetCollect
 }
 
 score::Result<bool> ParameterSetStorageScoreImpl::LoadParameterSetCollection(
-    data_model::IParameterSetCollection& /*collection*/) noexcept
+    IParameterSetCollection& /*collection*/) noexcept
 {
     // Filesystem-based PSC loading is not applicable on the SCORE platform.
     // Always indicate that the default parameter set collection is in use.

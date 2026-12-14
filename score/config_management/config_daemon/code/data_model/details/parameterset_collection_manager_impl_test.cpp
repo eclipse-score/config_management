@@ -13,10 +13,10 @@
 
 #include "score/config_management/config_daemon/code/data_model/details/parameterset_collection_manager_impl.h"
 
+#include "score/config_management/config_daemon/code/plugins/plugin_mock.h"
 #include "score/config_management/config_daemon/code/data_model/parameter_set_qualifier.h"
 #include "score/config_management/config_daemon/code/data_model/parameter_set_storage/parameter_set_storage_mock.h"
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_mock.h"
-#include "score/config_management/config_daemon/code/plugins/plugin_mock.h"
 #include "score/config_management/config_daemon/code/types/initial_qualifier_state/initial_qualifier_state.h"
 
 #include <gmock/gmock.h>
@@ -34,6 +34,11 @@ namespace config_daemon
 {
 namespace data_model
 {
+
+using ::score::config_management::config_daemon::ParameterSetQualifier;
+using ::score::config_management::config_daemon::data_model::IParameterSetCollection;
+using ::score::config_management::config_daemon::data_model::ParameterSetCollectionMock;
+using ::score::config_management::config_daemon::data_model::ParameterSetStorageMock;
 
 using ::score::config_management::config_daemon::InitialQualifierState;
 
@@ -87,7 +92,7 @@ TEST_F(ParameterSetCollectionManagerImplTest,
 
     // The plugin inserts two parameter sets with different qualifiers.
     EXPECT_CALL(*plugin_mock_, ParameterSetCollectionUpdateStart(_))
-        .WillOnce([](data_model::IParameterSetCollection& collection) -> score::Result<void> {
+        .WillOnce([](IParameterSetCollection& collection) -> score::Result<void> {
             score::cpp::ignore = collection.Insert("set_a", "param1", score::json::Any{42});
             score::cpp::ignore = collection.SetParameterSetQualifier("set_a", ParameterSetQualifier::kQualified);
 
@@ -97,7 +102,7 @@ TEST_F(ParameterSetCollectionManagerImplTest,
             return {};
         });
     EXPECT_CALL(*storage_mock_, StoreParameterSetCollection(_))
-        .WillOnce([](data_model::IParameterSetCollection& collection) -> score::Result<void> {
+        .WillOnce([](IParameterSetCollection& collection) -> score::Result<void> {
             const auto qualifier_a = collection.GetParameterSetQualifier("set_a");
             EXPECT_TRUE(qualifier_a.has_value());
             EXPECT_EQ(ParameterSetQualifier::kQualified, qualifier_a.value());
@@ -127,7 +132,7 @@ TEST_F(ParameterSetCollectionManagerImplTest,
     auto storage = std::make_unique<ParameterSetStorageMock>();
     storage_mock_ = storage.get();
     ON_CALL(*storage_mock_, LoadParameterSetCollection(_))
-        .WillByDefault([](data_model::IParameterSetCollection& collection) -> score::Result<bool> {
+        .WillByDefault([](IParameterSetCollection& collection) -> score::Result<bool> {
             score::cpp::ignore = collection.Insert("set_a", "param1", score::json::Any{42});
             score::cpp::ignore = collection.Insert("set_b", "param2", score::json::Any{99});
             return score::Result<bool>{true};
@@ -163,7 +168,7 @@ TEST_F(ParameterSetCollectionManagerImplTest,
     auto storage = std::make_unique<ParameterSetStorageMock>();
     storage_mock_ = storage.get();
     ON_CALL(*storage_mock_, LoadParameterSetCollection(_))
-        .WillByDefault([](data_model::IParameterSetCollection& collection) -> score::Result<bool> {
+        .WillByDefault([](IParameterSetCollection& collection) -> score::Result<bool> {
             score::cpp::ignore = collection.Insert("set_a", "param1", score::json::Any{42});
             return score::Result<bool>{false};
         });
@@ -205,7 +210,7 @@ TEST_F(ParameterSetCollectionManagerImplTest,
     auto storage = std::make_unique<ParameterSetStorageMock>();
     storage_mock_ = storage.get();
     ON_CALL(*storage_mock_, LoadParameterSetCollection(_))
-        .WillByDefault([](data_model::IParameterSetCollection& collection) -> score::Result<bool> {
+        .WillByDefault([](IParameterSetCollection& collection) -> score::Result<bool> {
             score::cpp::ignore = collection.Insert("set_a", "param1", score::json::Any{42});
             return score::Result<bool>{true};
         });
