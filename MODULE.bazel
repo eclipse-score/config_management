@@ -165,7 +165,7 @@ bazel_dep(name = "score_logging", version = "0.2.11")
 bazel_dep(name = "score_lifecycle", version = "0.12.1")
 
 # s-core persistency
-bazel_dep(name = "score_persistency", version = "1.0.0")
+bazel_dep(name = "score_persistency", version = "1.1.0")
 
 # TRLC / lobster: versions matching score_tooling 3.2.1
 bazel_dep(name = "trlc", version = "3.1.2", dev_dependency = True)
