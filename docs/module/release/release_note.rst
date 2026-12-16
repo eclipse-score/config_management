@@ -25,3 +25,13 @@ Release Note
 
 For the release notes, see the
 `Config Management releases <https://github.com/eclipse-score/config_management/releases>`_ on GitHub.
+
+Software Bill of Materials
+--------------------------
+
+The Software Bill of Materials (SBOM) lists the external dependencies of the ConfigDaemon and the ConfigProvider libraries in the Linux x86_64 build.
+CI generates it on every pull request and on ``main``.
+When a release is published, CI attaches it to the
+`release <https://github.com/eclipse-score/config_management/releases>`__
+in SPDX 2.3 (``sbom_product.spdx.json``) and CycloneDX 1.6 (``sbom_product.cdx.json``).
+To generate it locally, run ``bazel build --config=host_gcc //:sbom_product``.
