@@ -20,8 +20,8 @@
 #include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter.h"
 #include "score/config_management/config_daemon/code/initial_qualifier_container/details/initial_qualifier_container_impl.h"
 
-#include "score/mw/service/provided_services_container.h"
 #include "score/mw/log/logger.h"
+#include "score/mw/service/provided_services_container.h"
 #include "score/result/result.h"
 
 #include <memory>
@@ -60,7 +60,7 @@ class ConfigDaemon final : public IConfigDaemon
         parameterset_collection_manager_;
     std::shared_ptr<::score::config_management::config_daemon::fault_event_reporter::IFaultEventReporter>
         fault_event_reporter_;
-    mw::service::ProvidedServicesContainer provided_services_container_;
+    ::score::mw::service::ProvidedServicesContainer provided_services_container_;
     InitialQualifierContainerImpl initial_qualifier_container_;
     std::vector<std::shared_ptr<IPlugin>> plugins_;
 };

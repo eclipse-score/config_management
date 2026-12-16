@@ -94,3 +94,11 @@ cc_test(
         "@score_lifecycle//score/launch_manager:mock_lifecycle_cc",
     ],
 )
+
+unit(
+    name = "config_daemon_app_unit",
+    tests = [":unit_test"],
+    unit_design = [],
+    visibility = ["//score/config_management/dependability:__pkg__"],
+    implementation = [":app"],
+)

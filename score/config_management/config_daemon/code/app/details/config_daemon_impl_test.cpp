@@ -15,9 +15,9 @@
 #include "score/config_management/config_daemon/code/factory/factory_mock.h"
 #include "score/config_management/config_daemon/code/plugins/plugin_collector/plugin_collector_mock.h"
 #include "score/config_management/config_daemon/code/plugins/plugin_mock.h"
-#include "score/config_management/config_daemon/code/services/internal_config_provider_service_mock.h"
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager_mock.h"
 #include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter_mock.h"
+#include "score/config_management/config_daemon/code/services/internal_config_provider_service_mock.h"
 #include "score/os/errno.h"
 #include "score/os/mocklib/stat_mock.h"
 #include "score/result/result.h"
@@ -37,6 +37,8 @@ namespace test
 {
 
 using ::score::config_management::config_daemon::InitialQualifierState;
+using ::score::config_management::config_daemon::InternalConfigProviderServiceMock;
+using ::score::config_management::config_daemon::LastUpdatedParameterSetSender;
 using ::score::config_management::config_daemon::data_model::ParameterSetCollectionManagerMock;
 using ::score::config_management::config_daemon::fault_event_reporter::FaultEventReporterMock;
 
@@ -55,7 +57,7 @@ auto gDummyContext = score::mw::lifecycle::ApplicationContext(1, gArgs);
 constexpr const std::int32_t kExitCodeSuccess{0};
 constexpr const std::int32_t kExitCodeFailure{1};
 
-class UnrelatedServiceMock : public mw::service::ManagedService
+class UnrelatedServiceMock : public ::score::mw::service::ManagedService
 {
   public:
     MOCK_METHOD(score::Result<void>, Start, (), (override));
@@ -92,7 +94,7 @@ class ConfigDaemonFixture : public ::testing::Test
     void FactoryDefaultSetup();
     void ComponentsDefaultSetup();
     void PluginCollectorSetup();
-    mw::service::ProvidedServicesContainer CreateInternalConfigProviderService();
+    ::score::mw::service::ProvidedServicesContainer CreateInternalConfigProviderService();
 
     score::os::StatMock stat_mock_;
     std::unique_ptr<score::config_management::config_daemon::FactoryMock> factory_mock_;
@@ -102,9 +104,9 @@ class ConfigDaemonFixture : public ::testing::Test
     std::unique_ptr<PluginCollectorMock> plugin_collector_mock_;
 };
 
-mw::service::ProvidedServicesContainer ConfigDaemonFixture::CreateInternalConfigProviderService()
+::score::mw::service::ProvidedServicesContainer ConfigDaemonFixture::CreateInternalConfigProviderService()
 {
-    mw::service::ProvidedServicesContainer services{};
+    ::score::mw::service::ProvidedServicesContainer services{};
     EXPECT_TRUE(services.Emplace<::testing::NiceMock<InternalConfigProviderServiceMock>>().has_value());
     return services;
 }
@@ -222,7 +224,7 @@ TEST_F(ConfigDaemonFixture, ConfigDaemonAppRunFailsWhenInternalConfigProviderSer
     // Given the factory returns an empty InternalConfigProviderService container
     FactoryDefaultSetup();
     EXPECT_CALL(*factory_mock_, CreateInternalConfigProviderService(_)).Times(1).WillOnce(Invoke([](auto&&) {
-        return mw::service::ProvidedServicesContainer{};
+        return ::score::mw::service::ProvidedServicesContainer{};
     }));
     EXPECT_CALL(*first_plugin_mock_, Run(_, _, _, _, _)).Times(0);
     EXPECT_CALL(*second_plugin_mock_, Run(_, _, _, _, _)).Times(0);
@@ -346,7 +348,7 @@ TEST_F(ConfigDaemonFixture, PublishesUndefinedWhenStorageLoadingFailsAndPluginsD
 TEST_F(ConfigDaemonFixture, FailsWhenTheContainerDoesNotContainAnInternalConfigProviderService)
 {
     FactoryDefaultSetup();
-    mw::service::ProvidedServicesContainer services;
+    ::score::mw::service::ProvidedServicesContainer services;
     ASSERT_TRUE(services.Emplace<testing::NiceMock<UnrelatedServiceMock>>().has_value());
     EXPECT_CALL(*factory_mock_, CreateInternalConfigProviderService(_)).WillOnce(Return(ByMove(std::move(services))));
     {

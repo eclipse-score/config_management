@@ -11,8 +11,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // *******************************************************************************
 #include "score/config_management/config_daemon/code/app/details/config_daemon_impl.h"
-#include "score/config_management/config_daemon/code/services/internal_config_provider_service.h"
 #include "score/concurrency/interruptible_wait.h"
+#include "score/config_management/config_daemon/code/services/internal_config_provider_service.h"
 #include "score/filesystem/error.h"
 #include "score/json/json_parser.h"
 #include "score/os/stat.h"
@@ -26,6 +26,8 @@ namespace config_management
 {
 namespace config_daemon
 {
+
+using ::score::config_management::config_daemon::IInternalConfigProviderService;
 
 namespace
 {
