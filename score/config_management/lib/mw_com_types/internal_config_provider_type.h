@@ -15,6 +15,7 @@
 #define SCORE_CONFIG_MANAGEMENT_LIB_MW_COM_TYPES_INTERNAL_CONFIG_PROVIDER_TYPE_H
 
 #include "score/config_management/lib/mw_com_types/runtime_sized_array.h"
+
 #include "score/memory/shared/polymorphic_offset_ptr_allocator.h"
 #include "score/mw/com/types.h"
 

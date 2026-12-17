@@ -15,7 +15,6 @@
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_DATA_MODEL_PARAMETER_SET_STORAGE_DETAILS_PARAMETER_SET_STORAGE_SCORE_IMPL_H
 
 #include "score/config_management/config_daemon/code/data_model/parameter_set_storage/parameter_set_storage.h"
-
 #include "score/kvs/kvs.h"
 
 #include <memory>

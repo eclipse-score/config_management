@@ -14,14 +14,15 @@
 #include "score/config_management/config_provider/code/proxies/details/internal_config_provider_impl.h"
 
 #include "score/config_management/lib/mw_com_types/internal_config_provider_type.h"
+
 #include "score/config_management/config_provider/code/config_provider/error/error.h"
 #include "score/mw/log/logging.h"
 #include "score/mw/log/recorder_mock.h"
 
-#include <score/stop_token.hpp>
-
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
+
+#include <score/stop_token.hpp>
 
 #include <chrono>
 #include <future>
