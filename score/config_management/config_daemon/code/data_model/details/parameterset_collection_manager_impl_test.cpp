@@ -13,10 +13,10 @@
 
 #include "score/config_management/config_daemon/code/data_model/details/parameterset_collection_manager_impl.h"
 
-#include "score/config_management/config_daemon/code/plugins/plugin_mock.h"
 #include "score/config_management/config_daemon/code/data_model/parameter_set_qualifier.h"
 #include "score/config_management/config_daemon/code/data_model/parameter_set_storage/parameter_set_storage_mock.h"
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_mock.h"
+#include "score/config_management/config_daemon/code/plugins/plugin_mock.h"
 #include "score/config_management/config_daemon/code/types/initial_qualifier_state/initial_qualifier_state.h"
 
 #include <gmock/gmock.h>
@@ -35,7 +35,9 @@ namespace config_daemon
 namespace data_model
 {
 
+using ::score::config_management::config_daemon::IPlugin;
 using ::score::config_management::config_daemon::ParameterSetQualifier;
+using ::score::config_management::config_daemon::PluginMock;
 using ::score::config_management::config_daemon::data_model::IParameterSetCollection;
 using ::score::config_management::config_daemon::data_model::ParameterSetCollection;
 using ::score::config_management::config_daemon::data_model::ParameterSetCollectionMock;

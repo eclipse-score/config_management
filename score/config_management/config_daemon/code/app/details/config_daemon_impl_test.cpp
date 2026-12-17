@@ -13,10 +13,10 @@
 #include "score/config_management/config_daemon/code/app/details/config_daemon_impl.h"
 #include "score/config_management/config_daemon/code/factory/factory.h"
 #include "score/config_management/config_daemon/code/factory/factory_mock.h"
-#include "score/config_management/config_daemon/code/plugins/plugin_collector/plugin_collector_mock.h"
-#include "score/config_management/config_daemon/code/plugins/plugin_mock.h"
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager_mock.h"
 #include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter_mock.h"
+#include "score/config_management/config_daemon/code/plugins/plugin_collector/plugin_collector_mock.h"
+#include "score/config_management/config_daemon/code/plugins/plugin_mock.h"
 #include "score/config_management/config_daemon/code/services/internal_config_provider_service_mock.h"
 #include "score/os/errno.h"
 #include "score/os/mocklib/stat_mock.h"
@@ -36,9 +36,13 @@ namespace config_daemon
 namespace test
 {
 
+using ::score::config_management::config_daemon::InitialQualifierContainer;
 using ::score::config_management::config_daemon::InitialQualifierState;
 using ::score::config_management::config_daemon::InternalConfigProviderServiceMock;
+using ::score::config_management::config_daemon::IPlugin;
 using ::score::config_management::config_daemon::LastUpdatedParameterSetSender;
+using ::score::config_management::config_daemon::PluginCollectorMock;
+using ::score::config_management::config_daemon::PluginMock;
 using ::score::config_management::config_daemon::data_model::ParameterSetCollectionManagerMock;
 using ::score::config_management::config_daemon::fault_event_reporter::FaultEventReporterMock;
 
@@ -84,8 +88,8 @@ class ConfigDaemonFixture : public ::testing::Test
         score::os::Stat::set_testing_instance(stat_mock_);
 
         factory_mock_ = std::make_unique<score::config_management::config_daemon::FactoryMock>();
-        first_plugin_mock_ = std::make_shared<score::config_management::config_daemon::PluginMock>();
-        second_plugin_mock_ = std::make_shared<score::config_management::config_daemon::PluginMock>();
+        first_plugin_mock_ = std::make_shared<PluginMock>();
+        second_plugin_mock_ = std::make_shared<PluginMock>();
         plugin_collector_mock_ = std::make_unique<PluginCollectorMock>();
     }
 
@@ -98,8 +102,8 @@ class ConfigDaemonFixture : public ::testing::Test
 
     score::os::StatMock stat_mock_;
     std::unique_ptr<score::config_management::config_daemon::FactoryMock> factory_mock_;
-    std::shared_ptr<score::config_management::config_daemon::PluginMock> first_plugin_mock_;
-    std::shared_ptr<score::config_management::config_daemon::PluginMock> second_plugin_mock_;
+    std::shared_ptr<PluginMock> first_plugin_mock_;
+    std::shared_ptr<PluginMock> second_plugin_mock_;
     std::unique_ptr<score::config_management::config_daemon::ConfigDaemon> config_daemon_app_;
     std::unique_ptr<PluginCollectorMock> plugin_collector_mock_;
 };
@@ -504,9 +508,8 @@ TEST_F(ConfigDaemonFixture, ConfigDaemonAppFailedToInitializeAsPluginIsNull)
     auto* const plugin_collector_mock_raw = plugin_collector_mock_.get();
     FactoryDefaultSetup();
     std::vector<std::shared_ptr<IPlugin>> plugins;
-    std::shared_ptr<score::config_management::config_daemon::PluginMock> first_plugin_mock =
-        std::make_shared<score::config_management::config_daemon::PluginMock>();
-    std::shared_ptr<score::config_management::config_daemon::PluginMock> second_plugin_mock;
+    std::shared_ptr<PluginMock> first_plugin_mock = std::make_shared<PluginMock>();
+    std::shared_ptr<PluginMock> second_plugin_mock;
     plugins.push_back(first_plugin_mock);
     plugins.push_back(second_plugin_mock);
     EXPECT_CALL(*plugin_collector_mock_raw, CreatePlugins()).WillOnce(Return(plugins));
