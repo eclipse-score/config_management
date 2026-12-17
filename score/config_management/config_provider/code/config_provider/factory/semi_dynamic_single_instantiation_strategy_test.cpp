@@ -21,12 +21,12 @@
 #include "score/mw/com/types.h"
 #include "score/result/result.h"
 
+#include <gmock/gmock.h>
+#include <gtest/gtest.h>
+
 #include <score/assert.hpp>
 #include <score/callback.hpp>
 #include <score/utility.hpp>
-
-#include <gmock/gmock.h>
-#include <gtest/gtest.h>
 
 #include <cstddef>
 #include <cstdint>

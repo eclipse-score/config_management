@@ -11,15 +11,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // *******************************************************************************
 #include "score/config_management/config_provider/code/config_provider/details/config_provider_impl.h"
+
 #include "score/config_management/config_provider/code/config_provider/initial_qualifier_state_types.h"
-#include "score/config_management/config_provider/code/config_provider/error/error.h"
 
 #include "score/concurrency/future/interruptible_promise.h"
+#include "score/config_management/config_provider/code/config_provider/error/error.h"
 #include "score/json/json_parser.h"
 
 #include <score/memory.hpp>
 #include <score/memory_resource.hpp>
 #include <score/utility.hpp>
+
 #include <iostream>
 
 namespace score

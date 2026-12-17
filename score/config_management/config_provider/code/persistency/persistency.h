@@ -21,6 +21,7 @@
 #include <score/string.hpp>
 #include <score/unordered_map.hpp>
 #include <score/vector.hpp>
+
 #include <string>
 
 namespace score

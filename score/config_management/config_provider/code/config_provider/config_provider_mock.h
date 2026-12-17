@@ -17,12 +17,12 @@
 
 #include "score/result/result.h"
 
+#include <gmock/gmock.h>
+
 #include <score/memory.hpp>
 
 #include <atomic>
 #include <string_view>
-
-#include <gmock/gmock.h>
 
 namespace score
 {
