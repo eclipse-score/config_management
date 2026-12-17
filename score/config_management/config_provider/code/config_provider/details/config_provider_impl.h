@@ -18,8 +18,8 @@
 #include "score/config_management/config_provider/code/parameter_set/parameter_set.h"
 #include "score/config_management/config_provider/code/persistency/persistency.h"
 #include "score/config_management/config_provider/code/proxies/internal_config_provider.h"
-
 #include "score/mw/service/proxy_data.h"
+
 #include "score/concurrency/condition_variable.h"
 #include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 #include "score/mw/log/logger.h"
@@ -31,6 +31,7 @@
 #include <score/optional.hpp>
 #include <score/unordered_map.hpp>
 #include <score/vector.hpp>
+
 #include <string_view>
 
 namespace score
