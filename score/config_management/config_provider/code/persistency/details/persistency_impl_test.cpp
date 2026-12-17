@@ -11,6 +11,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // *******************************************************************************
 #include "score/config_management/config_provider/code/persistency/details/persistency_impl.h"
+
 #include <gtest/gtest.h>
 
 namespace score
