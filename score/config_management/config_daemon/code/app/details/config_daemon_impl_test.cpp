@@ -11,9 +11,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // *******************************************************************************
 #include "score/config_management/config_daemon/code/app/details/config_daemon_impl.h"
+#include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager_mock.h"
 #include "score/config_management/config_daemon/code/factory/factory.h"
 #include "score/config_management/config_daemon/code/factory/factory_mock.h"
-#include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager_mock.h"
 #include "score/config_management/config_daemon/code/fault_event_reporter/fault_event_reporter_mock.h"
 #include "score/config_management/config_daemon/code/plugins/plugin_collector/plugin_collector_mock.h"
 #include "score/config_management/config_daemon/code/plugins/plugin_mock.h"
@@ -36,6 +36,7 @@ namespace config_daemon
 namespace test
 {
 
+using ::score::config_management::config_daemon::FactoryMock;
 using ::score::config_management::config_daemon::InitialQualifierContainer;
 using ::score::config_management::config_daemon::InitialQualifierState;
 using ::score::config_management::config_daemon::InternalConfigProviderServiceMock;
@@ -87,7 +88,7 @@ class ConfigDaemonFixture : public ::testing::Test
     {
         score::os::Stat::set_testing_instance(stat_mock_);
 
-        factory_mock_ = std::make_unique<score::config_management::config_daemon::FactoryMock>();
+        factory_mock_ = std::make_unique<FactoryMock>();
         first_plugin_mock_ = std::make_shared<PluginMock>();
         second_plugin_mock_ = std::make_shared<PluginMock>();
         plugin_collector_mock_ = std::make_unique<PluginCollectorMock>();
@@ -101,7 +102,7 @@ class ConfigDaemonFixture : public ::testing::Test
     ::score::mw::service::ProvidedServicesContainer CreateInternalConfigProviderService();
 
     score::os::StatMock stat_mock_;
-    std::unique_ptr<score::config_management::config_daemon::FactoryMock> factory_mock_;
+    std::unique_ptr<FactoryMock> factory_mock_;
     std::shared_ptr<PluginMock> first_plugin_mock_;
     std::shared_ptr<PluginMock> second_plugin_mock_;
     std::unique_ptr<score::config_management::config_daemon::ConfigDaemon> config_daemon_app_;
