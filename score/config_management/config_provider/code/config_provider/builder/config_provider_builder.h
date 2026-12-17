@@ -16,7 +16,6 @@
 #include "score/config_management/config_provider/code/config_provider/config_provider.h"
 #include "score/config_management/config_provider/code/persistency/persistency.h"
 #include "score/config_management/config_provider/code/proxies/internal_config_provider.h"
-
 #include "score/mw/service/find_service_strategy.h"
 
 #include <score/callback.hpp>
