@@ -14,9 +14,9 @@
 #ifndef SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_DATA_MODEL_PARAMETER_SET_STORAGE_DETAILS_SCORE_KVS_STUB_KVS_H
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_DATA_MODEL_PARAMETER_SET_STORAGE_DETAILS_SCORE_KVS_STUB_KVS_H
 
-#include "score/kvs/kvs_value.h"
-
 #include "score/config_management/config_daemon/code/data_model/parameter_set_storage/error/parameter_set_storage_error.h"
+
+#include "score/kvs/kvs_value.h"
 
 #include <cstdint>
 #include <memory>

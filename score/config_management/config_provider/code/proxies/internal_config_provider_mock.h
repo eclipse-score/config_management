@@ -15,9 +15,9 @@
 
 #include "score/config_management/config_provider/code/proxies/internal_config_provider.h"
 
-#include <string_view>
-
 #include <gmock/gmock.h>
+
+#include <string_view>
 
 namespace score
 {
