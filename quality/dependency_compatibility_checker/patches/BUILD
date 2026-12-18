@@ -11,4 +11,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-exports_files(glob(["*.patch"]))
+# Patches referenced from config.yaml; empty while no dependency needs one.
+exports_files(glob(
+    ["*.patch"],
+    allow_empty = True,
+))

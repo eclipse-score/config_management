@@ -32,12 +32,8 @@ dependencies:
     versions:
       - version: "current"
       - version: "latest"
-      # baselibs main loads @score_tooling in score/mw/log/BUILD, but declares score_tooling as a
-      # dev_dependency, which is not visible when baselibs is a dependency. Orange until fixed upstream.
       - version: "main"
         branch: "main"
-        patches: ["//quality/dependency_compatibility_checker/patches:baselibs_main_score_tooling_not_dev.patch"]
-        patch_strip: 1
   score_logging:
     remote: "https://github.com/eclipse-score/logging.git"
     versions:
@@ -46,11 +42,10 @@ dependencies:
       - version: "main"
         branch: "main"
   score_communication:
-    # MODULE.bazel pins a commit newer than the latest release, so `latest` would only test an
-    # older API. The baseline is that pin, the candidate is the head of main.
     remote: "https://github.com/eclipse-score/communication.git"
     versions:
       - version: "current"
+      - version: "latest"
       - version: "main"
         branch: "main"
   score_lifecycle:
