@@ -1,0 +1,96 @@
+# *******************************************************************************
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
+
+name: SBOM
+
+# Product SBOM (//:sbom_product) of the Linux x86_64 build.
+# Uploaded as an artifact on every run, and attached to the release when one is published.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  push:
+    branches:
+      - main
+  merge_group:
+    types: [checks_requested]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sbom:
+    name: Product SBOM
+    runs-on: ubuntu-24.04
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      # cache-version gives this workflow caches of its own. With the default keys it would restore
+      # the much larger caches of the test and static-analysis workflows, and whichever workflow
+      # saves first would keep its caches for all of them.
+      # The disk cache keeps the registry metadata that the SBOM generation downloads and verifies,
+      # so runs whose MODULE.bazel.lock is unchanged do not download it again.
+      - name: Setup Bazel
+        uses: bazel-contrib/setup-bazel@083175551ceeceebc757ebee2127fde78840ca77 # 0.18.0
+        with:
+          cache-version: sbom
+          bazelisk-cache: true
+          disk-cache: true
+          repository-cache: true
+          cache-save: ${{ github.event_name == 'push' }}
+
+      # The SBOM takes the module versions from MODULE.bazel.lock: fail on an outdated lockfile
+      # instead of publishing wrong versions.
+      - name: Generate the product SBOM
+        run: bazel build --config=host_gcc --lockfile_mode=error //:sbom_product
+
+      # The name is fixed: the attach job downloads the artifact by this name.
+      - name: Upload the product SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ github.event.repository.name }}_sbom
+          path: |
+            bazel-bin/tools/sbom/sbom_product.spdx.json
+            bazel-bin/tools/sbom/sbom_product.cdx.json
+          if-no-files-found: error
+          retention-days: 10
+
+  attach:
+    name: Attach to release
+    if: ${{ github.event_name == 'release' }}
+    needs: sbom
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download the product SBOM
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ github.event.repository.name }}_sbom
+          path: sbom
+
+      - name: Attach the SBOM to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$RELEASE_TAG" sbom/sbom_product.spdx.json sbom/sbom_product.cdx.json \
+            --clobber --repo "$GITHUB_REPOSITORY"

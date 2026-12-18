@@ -20,6 +20,21 @@ load("//:project_config.bzl", "PROJECT_CONFIG")
 # through MODULE.bazel at report time.
 exports_files(["MODULE.bazel"])
 
+# The product SBOM (//tools/sbom) reads module versions from MODULE.bazel.lock.
+exports_files(
+    ["MODULE.bazel.lock"],
+    visibility = ["//tools/sbom:__pkg__"],
+)
+
+# Product SBOM, defined in //tools/sbom so that this package loads no dev dependency:
+# it holds the docs and must load when Config Management is not the root module.
+alias(
+    name = "sbom_product",
+    actual = "//tools/sbom:sbom_product",
+    tags = ["manual"],
+    visibility = ["//visibility:public"],
+)
+
 setup_starpls(
     name = "starpls_server",
     visibility = ["//visibility:public"],
