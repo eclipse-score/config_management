@@ -64,11 +64,6 @@
           "instanceId": 1,
           "asil-level": "B",
           "binding": "SHM",
-          "allowedConsumer": {
-            "QM": [
-              4006
-            ]
-          },
           "methods": [
             {
               "methodName": "update_parameter_set",
@@ -90,28 +85,19 @@
           "instanceId": 1,
           "asil-level": "B",
           "binding": "SHM",
-          "allowedConsumer": {
-            "QM": [
-              4006
-            ],
-            "B": [
-              1015,
-              4001
-            ]
-          },
           "events": [
             {
               "eventName": "last_updated_parameter_set",
               "eventId": 1,
               "numberOfSampleSlots": 2,
-              "maxSubscribers": 3
+              "maxSubscribers": 1
             }
           ],
           "fields": [
             {
                 "fieldName": "initial_qualifier_state",
                 "numberOfSampleSlots": 2,
-                "maxSubscribers": 3
+                "maxSubscribers": 2
             }
           ],
           "methods": [
