@@ -15,9 +15,9 @@
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_DAEMON_CODE_DATA_MODEL_DETAILS_PARAMETERSET_COLLECTION_MANAGER_IMPL_H
 
 #include "score/config_management/config_daemon/code/data_model/details/parameterset_collection_impl.h"
+#include "score/config_management/config_daemon/code/data_model/parameter_set_storage/parameter_set_storage.h"
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager.h"
 #include "score/config_management/config_daemon/code/plugins/plugin.h"
-#include "score/config_management/config_daemon/code/data_model/parameter_set_storage/parameter_set_storage.h"
 
 #include "score/mw/log/logger.h"
 #include "score/result/result.h"
@@ -43,13 +43,14 @@ namespace data_model
 ///
 /// This class owns the plugins so it can orchestrate the update without circular
 /// ownership between ParameterSetCollection and plugins.
-class ParameterSetCollectionManager final : public IParameterSetCollectionManager
+class ParameterSetCollectionManager final
+    : public ::score::config_management::config_daemon::data_model::IParameterSetCollectionManager
 {
   public:
     ParameterSetCollectionManager(
         std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection>
             primary_collection,
-        const std::vector<std::shared_ptr<IPlugin>>& plugins,
+        const std::vector<std::shared_ptr<::score::config_management::config_daemon::IPlugin>>& plugins,
         std::unique_ptr<::score::config_management::config_daemon::data_model::IParameterSetStorage> storage) noexcept;
     ~ParameterSetCollectionManager() noexcept override = default;
 
@@ -68,10 +69,11 @@ class ParameterSetCollectionManager final : public IParameterSetCollectionManage
     score::Result<void> ParameterSetCollectionUpdateRequest() override;
 
   private:
-    score::Result<void> NotifyPluginsToUpdate(ParameterSetCollection& temporary_collection);
+    score::Result<void> NotifyPluginsToUpdate(
+        ::score::config_management::config_daemon::data_model::ParameterSetCollection& temporary_collection);
 
     std::shared_ptr<::score::config_management::config_daemon::data_model::IParameterSetCollection> primary_collection_;
-    std::vector<std::weak_ptr<IPlugin>> plugins_;
+    std::vector<std::weak_ptr<::score::config_management::config_daemon::IPlugin>> plugins_;
     std::unique_ptr<::score::config_management::config_daemon::data_model::IParameterSetStorage> storage_;
     score::mw::log::Logger& logger_;
 };

@@ -1,6 +1,25 @@
 {
   "serviceTypes": [
     {
+      "serviceTypeName": "config_management/config_daemon/ConfigCalibrationService",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 7001,
+          "methods": [
+            {
+              "methodName": "update_parameter_set",
+              "methodId": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "serviceTypeName": "config_management/config_daemon/InternalConfigProviderService",
       "version": {
         "major": 1,
@@ -33,6 +52,27 @@
     }
   ],
   "serviceInstances": [
+    {
+      "instanceSpecifier": "ConfigDaemon/ConfigDaemon_RootSwc/ConfigCalibrationAppPPort",
+      "serviceTypeName": "config_management/config_daemon/ConfigCalibrationService",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 1,
+          "asil-level": "B",
+          "binding": "SHM",
+          "methods": [
+            {
+              "methodName": "update_parameter_set",
+              "queueSize": 1
+            }
+          ]
+        }
+      ]
+    },
     {
       "instanceSpecifier": "ConfigDaemon/ConfigDaemon_RootSwc/InternalConfigProviderAppPPort",
       "serviceTypeName": "config_management/config_daemon/InternalConfigProviderService",

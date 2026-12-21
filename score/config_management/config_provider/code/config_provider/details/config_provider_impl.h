@@ -74,7 +74,9 @@ class ConfigProviderImpl final : public ConfigProvider
                                                  OnChangedParameterSetCallback&& callback) noexcept override;
 
     InitialQualifierState GetInitialQualifierState(
-        const std::optional<std::chrono::milliseconds> timeout) noexcept override;
+        const std::optional<std::chrono::milliseconds> timeout) const override;
+
+    score::Result<void> OnQualificationComplete(QualificationCompleteCallback callback) override;
 
     /// @brief Checks if any ParameterSet updates is available and stimulate polling routine.
     score::Result<void> CheckParameterSetUpdates() const noexcept override;
@@ -101,7 +103,6 @@ class ConfigProviderImpl final : public ConfigProvider
     void SetupInternalConfigProvider(std::shared_ptr<IInternalConfigProvider> internal_config_provider,
                                      AvailabilityNotificationCallback is_available_notification_callback,
                                      const score::cpp::stop_token& stop_token);
-    void CacheInitialQualifierState(const InitialQualifierState initial_qualifier_state) noexcept;
     void LastUpdatedParameterSetReceiveHandler(const std::string_view set_name);
     score::Result<std::shared_ptr<const ParameterSet>> GetParameterSetFromInternalConfigProvider(
         const std::string_view set_name,
@@ -115,11 +116,11 @@ class ConfigProviderImpl final : public ConfigProvider
 
     score::mw::log::Logger& logger_;
     ParameterMap parameter_sets_;
-    InitialQualifierState initial_qualifier_state_;
     score::cpp::pmr::memory_resource* const memory_resource_;
     std::shared_ptr<IInternalConfigProvider> internal_config_provider_;
     score::config_management::config_provider::AdditionalShmSizing sizing_;
     mutable std::mutex mutex_;
+    InitialQualifierStateNotifierCallbackType qualification_complete_callback_;
     score::concurrency::InterruptibleConditionalVariable internal_config_provider_cv_;
     score::cpp::pmr::unique_ptr<Persistency> persistency_;
     ClientHandlersMap client_handlers_;

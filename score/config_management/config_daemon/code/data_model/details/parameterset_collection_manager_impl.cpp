@@ -25,9 +25,11 @@ namespace config_daemon
 namespace data_model
 {
 
+using ::score::config_management::config_daemon::IPlugin;
 using ::score::config_management::config_daemon::ParameterSetQualifier;
 using ::score::config_management::config_daemon::data_model::IParameterSetCollection;
 using ::score::config_management::config_daemon::data_model::IParameterSetStorage;
+using ::score::config_management::config_daemon::data_model::ParameterSetCollection;
 
 using ::score::config_management::config_daemon::InitialQualifierState;
 using ::score::config_management::config_daemon::data_model::DataModelError;
