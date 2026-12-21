@@ -33,6 +33,7 @@ namespace config_provider
 {
 
 using OnChangedParameterSetCallback = score::cpp::callback<void(std::shared_ptr<const ParameterSet>)>;
+using QualificationCompleteCallback = score::cpp::callback<void()>;
 using ParameterSetMap = score::cpp::pmr::unordered_map<score::cpp::pmr::string, score::Result<std::shared_ptr<const ParameterSet>>>;
 
 class ConfigProvider
@@ -68,8 +69,33 @@ class ConfigProvider
     virtual score::Result<void> OnChangedParameterSetCbk(std::string_view set_name,
                                                          OnChangedParameterSetCallback&& callback) noexcept = 0;
 
+    /// @brief Returns the last received InitialQualifierState without waiting for a new value.
+    /// Returns kUndefined if the internal provider is not available or no state has been received.
+    /// @param timeout Retained for API compatibility; does not wait for a new sample.
     virtual InitialQualifierState GetInitialQualifierState(
-        const std::optional<std::chrono::milliseconds> timeout) noexcept = 0;
+        const std::optional<std::chrono::milliseconds> timeout) const = 0;
+
+    /// Registers a callback to be notified when qualification of all parameters is complete.
+    ///
+    /// If connected and qualification is already complete, callback is invoked synchronously,
+    /// before this method returns. If the internal provider is not available, registration
+    /// is deferred until it becomes available. Later notifications run from an internal thread.
+    /// Subsequent changes to a completed qualification result invoke the callback again;
+    /// updates while qualification is in progress do not invoke it.
+    /// Only one callback can be registered per provider instance. The callback receives no arguments.
+    /// The callback is passed by value, so a moved callback is consumed even on failure.
+    ///
+    /// The callback in itself shall not block the execution thread.
+    /// The callback shall have only minimal execution time, because otherwise delays or blocking
+    /// can occur in the underlying communication's transport runtime.
+    ///
+    /// A deferred registration failure is logged after connection; it does not disconnect
+    /// the provider. Availability notification does not guarantee callback registration is complete.
+    ///
+    /// @return kEmptyCallbackProvided if callback is empty.
+    /// @return kCallbackAlreadySet if a callback is pending or the internal provider rejects a duplicate.
+    /// @return Other errors reported by the internal provider when registering while connected.
+    virtual score::Result<void> OnQualificationComplete(QualificationCompleteCallback callback) = 0;
 
     virtual bool WaitUntilConnected(const std::chrono::milliseconds timeout,
                                     const score::cpp::stop_token& stop_token) noexcept = 0;

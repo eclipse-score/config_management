@@ -32,7 +32,6 @@ namespace
 constexpr std::size_t kDefaultMaxSamplesLimit{500U};
 constexpr std::chrono::seconds kDefaultPollingCycleInterval{5U};
 
-/* KW_SUPPRESS_START:MISRA.LINKAGE.EXTERN: false positive */
 InitialQualifierState Convert(const score::config_management::config_daemon::mw_com_icp_types::InitialQualifierState value)
 {
     // Suppress "AUTOSAR C++14 M6-4-5" and "AUTOSAR C++14 M6-4-3".
@@ -64,7 +63,6 @@ InitialQualifierState Convert(const score::config_management::config_daemon::mw_
             return InitialQualifierState::kUndefined;
     }
 }
-/* KW_SUPPRESS_END:MISRA.LINKAGE.EXTERN */
 }  // namespace
 
 InternalConfigProvider::InternalConfigProvider(std::unique_ptr<InternalMwComProxy> proxy)
@@ -76,10 +74,31 @@ InternalConfigProvider::InternalConfigProvider(std::unique_ptr<InternalMwComProx
       polling_cycle_interval_{kDefaultPollingCycleInterval}
 {
     logger_.LogDebug() << "InternalConfigProvider::" << __func__;
-    /* KW_SUPPRESS_START:MISRA.USE.EXPANSION: Macro for assertion is tolerated by decision*/
     SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(proxy_ != nullptr);
-    /* KW_SUPPRESS_END:MISRA.USE.EXPANSION */
-    std::ignore = proxy_->initial_qualifier_state.Subscribe(1);
+    // Register a push-based receive handler so InitialQualifierState updates are picked up as soon as the
+    // mw::com runtime delivers them, without relying on the parameter-set polling thread.
+    if (const auto set_receive_handler_result = proxy_->initial_qualifier_state.SetReceiveHandler([this]() {
+            this->InitialQualifierStateReceiveHandler();
+        });
+        not set_receive_handler_result.has_value())
+    {
+        logger_.LogError() << "InternalConfigProvider::" << __func__
+                           << ": Failed to register InitialQualifierState receive handler: "
+                           << set_receive_handler_result.error().Message();
+    }
+    else if (const auto subscribe_result = proxy_->initial_qualifier_state.Subscribe(1);
+             not subscribe_result.has_value())
+    {
+        logger_.LogError() << "InternalConfigProvider::" << __func__
+                           << ": Failed to subscribe to InitialQualifierState updates: "
+                           << subscribe_result.error().Message();
+    }
+    else
+    {
+        // Added a one-time InitialQualifierStateReceiveHandler() call after successful subscription to drain any
+        // already-available sample which got received prior to our `Subscribe()` call above.
+        InitialQualifierStateReceiveHandler();
+    }
 }
 
 InternalConfigProvider::~InternalConfigProvider() noexcept
@@ -87,6 +106,14 @@ InternalConfigProvider::~InternalConfigProvider() noexcept
     logger_.LogDebug() << "InternalConfigProvider::" << __func__;
     polling_thread_.reset();
     proxy_->last_updated_parameter_set.Unsubscribe();
+    proxy_->initial_qualifier_state.Unsubscribe();
+    if (const auto unset_receive_handler_result = proxy_->initial_qualifier_state.UnsetReceiveHandler();
+        not unset_receive_handler_result.has_value())
+    {
+        logger_.LogError() << "InternalConfigProvider::" << __func__
+                           << ": Failed to unregister InitialQualifierState receive handler: "
+                           << unset_receive_handler_result.error().Message();
+    }
 }
 
 score::Result<score::json::Any> InternalConfigProvider::GetParameterSet(
@@ -147,6 +174,8 @@ score::Result<score::json::Any> InternalConfigProvider::GetParameterSet(
     // the success path.
     const auto& result_array = *get_result.value();
     const std::string_view result{
+        // Character access to the byte representation is permitted and avoids copying the shared-memory payload.
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast) avoids copying the shared-memory payload
         reinterpret_cast<const char*>(result_array.Data()),
         result_array.size(),
     };
@@ -173,33 +202,106 @@ bool InternalConfigProvider::TrySubscribeToLastUpdatedParameterSetEvent(const sc
     (void)stop_token;
     logger_.LogDebug() << "InternalConfigProvider::" << __func__;
     std::unique_lock<std::mutex> lock{mutex_};
-    score::cpp::ignore = proxy_->last_updated_parameter_set.Subscribe(2);
+    if (const auto subscribe_result = proxy_->last_updated_parameter_set.Subscribe(2); not subscribe_result.has_value())
+    {
+        logger_.LogError() << "InternalConfigProvider::" << __func__
+                           << ": Failed to subscribe to LastUpdatedParameterSet event: "
+                           << subscribe_result.error().Message();
+        return false;
+    }
     on_changed_parameter_set_callback_ = std::move(callback);
 
     return true;
 }
 
+score::Result<void> InternalConfigProvider::RegisterOnChangedInitialQualifierState(
+    InitialQualifierStateNotifierCallbackType callback)
+{
+    logger_.LogDebug() << "InternalConfigProvider::" << __func__;
+
+    if (callback.empty())
+    {
+        logger_.LogError() << "InternalConfigProvider::" << __func__ << ": InitialQualifierState callback is empty";
+        return score::MakeUnexpected(ConfigProviderError::kEmptyCallbackProvided);
+    }
+
+    bool expected{false};
+    if (not initial_qualifier_state_callback_registered_.compare_exchange_strong(expected, true))
+    {
+        logger_.LogError() << "InternalConfigProvider::" << __func__
+                           << ": InitialQualifierState callback is already registered";
+        return score::MakeUnexpected(ConfigProviderError::kCallbackAlreadySet);
+    }
+
+    std::unique_lock<std::mutex> callback_lock{initial_qualifier_state_callback_invocation_mutex_};
+    on_changed_initial_qualifier_state_callback_ = std::move(callback);
+    last_notified_initial_qualifier_state_ = InitialQualifierState::kUndefined;
+    callback_lock.unlock();
+
+    NotifyInitialQualifierStateChange();
+    return {};
+}
+
+void InternalConfigProvider::InitialQualifierStateReceiveHandler()
+{
+    logger_.LogDebug() << "InternalConfigProvider::" << __func__;
+    std::unique_lock<std::mutex> lock{initial_qualifier_state_mutex_};
+
+    const auto available_samples = proxy_->initial_qualifier_state.GetNumNewSamplesAvailable();
+    if (not available_samples.has_value())
+    {
+        logger_.LogError() << "InternalConfigProvider::" << __func__
+                           << ": Failed to inspect pending InitialQualifierState samples: "
+                           << available_samples.error().Message();
+        return;
+    }
+    if (available_samples.value() == 0U)
+    {
+        return;
+    }
+
+    const auto drain_result = proxy_->initial_qualifier_state.GetNewSamples(
+        [this](const auto& sample) noexcept {
+            if (sample)
+            {
+                initial_qualifier_state_ = *sample;
+            }
+        },
+        available_samples.value());
+    if (not drain_result.has_value())
+    {
+        logger_.LogError() << "InternalConfigProvider::" << __func__
+                           << ": Failed to retrieve InitialQualifierState samples: " << drain_result.error().Message();
+        return;
+    }
+
+    lock.unlock();
+    NotifyInitialQualifierStateChange();
+}
+
+void InternalConfigProvider::NotifyInitialQualifierStateChange()
+{
+    // We acquire an extra lock ONLY for the invocation of the callback to be sure to always invoke the callback in the
+    // expected order and never concurrently.
+    std::lock_guard callback_invocation_lock{initial_qualifier_state_callback_invocation_mutex_};
+    const auto current_state = GetInitialQualifierState(std::chrono::milliseconds{0});
+    if ((not on_changed_initial_qualifier_state_callback_.empty()) &&
+        (current_state != last_notified_initial_qualifier_state_))
+    {
+        last_notified_initial_qualifier_state_ = current_state;
+        on_changed_initial_qualifier_state_callback_(current_state);
+    }
+}
+
 InitialQualifierState InternalConfigProvider::GetInitialQualifierState(const std::chrono::milliseconds timeout) const
 {
     logger_.LogDebug() << "InternalConfigProvider::" << __func__ << "timeout: " << timeout;
-    // Get() performs a synchronous round-trip call to the skeleton's current field value; there is no
-    // wait/timeout concept at this API level, so `timeout` is not used here.
-    static_cast<void>(timeout);
 
-    std::unique_lock<std::mutex> lock{mutex_};
-    auto get_result = proxy_->initial_qualifier_state.Get();
-    if (!get_result.has_value())
-    {
-        logger_.LogError() << "InternalConfigProvider::" << __func__
-                           << ": Get() failed: " << get_result.error().Message();
-        return Convert(initial_qualifier_state_);
-    }
-
-    initial_qualifier_state_ = *get_result.value();
-
+    std::unique_lock<std::mutex> lock{initial_qualifier_state_mutex_};
     const auto value_converted = Convert(initial_qualifier_state_);
-    logger_.LogInfo() << "InternalConfigProvider::" << __func__ << ": InitialQualifierState: "
-                      << static_cast<std::underlying_type_t<InitialQualifierState>>(value_converted);
+    lock.unlock();
+    logger_.LogInfo() << "InternalConfigProvider::" << __func__
+                      << ": InitialQualifierState: " << score::cpp::to_underlying(value_converted);
     return value_converted;
 }
 

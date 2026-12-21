@@ -26,6 +26,7 @@
 #include <score/optional.hpp>
 #include <score/unordered_set.hpp>
 
+#include <atomic>
 #include <chrono>
 #include <mutex>
 #include <string_view>
@@ -60,6 +61,14 @@ class InternalConfigProvider final : public IInternalConfigProvider
 
     InitialQualifierState GetInitialQualifierState(const std::chrono::milliseconds timeout) const override;
 
+    /// @brief Registers a callback for InitialQualifierState updates.
+    /// @details This does not establish a subscription; notifications are set up by the backend. If the cached state
+    /// is not kUndefined, it is delivered immediately. Only one callback can be registered; subsequent attempts
+    /// return an error.  Any invocation of this callback always happens without holding the state mutex.
+    /// @return kEmptyCallbackProvided if the callback is empty; kCallbackAlreadySet if already registered.
+    score::Result<void> RegisterOnChangedInitialQualifierState(
+        InitialQualifierStateNotifierCallbackType callback) override;
+
     void StartParameterSetUpdatePollingRoutine(
         score::cpp::optional<std::size_t> max_samples_limit,
         score::cpp::optional<std::chrono::milliseconds> polling_cycle_interval) override;
@@ -73,10 +82,29 @@ class InternalConfigProvider final : public IInternalConfigProvider
     /// last_updated_parameter_set_names_mutex_ should be locked before call.
     bool GetLastUpdatedParameterSetNewSamples();
 
+    /// @brief Receive handler registered with the proxy field, invoked by the mw::com runtime on its own
+    /// thread whenever a new initial_qualifier_state sample arrives. Drains the sample and, if a callback is
+    /// registered, forwards the converted value to it.
+    void InitialQualifierStateReceiveHandler();
+
+    /// @brief Notifies the registered callback about a change in the initial qualifier state.
+    /// @details This method acquires the necessary locks to ensure that the callback is invoked in a thread-safe manner
+    /// and only when the state has actually changed.
+    void NotifyInitialQualifierStateChange();
+
     score::mw::log::Logger& logger_;
     std::unique_ptr<InternalMwComProxy> proxy_;
     OnChangedParameterSetCallback on_changed_parameter_set_callback_;
     AvailabilityNotificationCallback is_available_notification_callback_;
+
+    std::atomic<bool> initial_qualifier_state_callback_registered_{false};
+    mutable std::mutex initial_qualifier_state_callback_invocation_mutex_;
+    InitialQualifierStateNotifierCallbackType on_changed_initial_qualifier_state_callback_;
+    InitialQualifierState last_notified_initial_qualifier_state_{InitialQualifierState::kUndefined};
+
+    mutable std::mutex initial_qualifier_state_mutex_;
+    score::config_management::config_daemon::mw_com_icp_types::InitialQualifierState initial_qualifier_state_{
+        score::config_management::config_daemon::mw_com_icp_types::InitialQualifierState::kUndefined};
 
     std::size_t max_samples_limit_;
     std::chrono::milliseconds polling_cycle_interval_;
@@ -86,8 +114,6 @@ class InternalConfigProvider final : public IInternalConfigProvider
     // We intentionally put the jthread as last member since this ensures that upon destruction of our class
     // we first wait for the jthread to finish prior to destroying any other member which it might still access.
     score::cpp::optional<score::cpp::jthread> polling_thread_;
-    mutable score::config_management::config_daemon::mw_com_icp_types::InitialQualifierState initial_qualifier_state_{
-        score::config_management::config_daemon::mw_com_icp_types::InitialQualifierState::kUndefined};
 };
 
 }  // namespace config_provider

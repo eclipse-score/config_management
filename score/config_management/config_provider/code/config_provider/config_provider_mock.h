@@ -65,7 +65,8 @@ class ConfigProviderMock final : public ConfigProvider
     MOCK_METHOD(InitialQualifierState,
                 GetInitialQualifierState,
                 (const std::optional<std::chrono::milliseconds> timeout),
-                (noexcept, override));
+                (const, override));
+    MOCK_METHOD(score::Result<void>, OnQualificationComplete, (QualificationCompleteCallback callback), (override));
     MOCK_METHOD(score::Result<void>, CheckParameterSetUpdates, (), (const, noexcept, override));
     MOCK_METHOD(bool,
                 WaitUntilConnected,

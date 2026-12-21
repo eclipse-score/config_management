@@ -57,7 +57,13 @@ class IInternalConfigProvider
     virtual bool TrySubscribeToLastUpdatedParameterSetEvent(const score::cpp::stop_token& stop_token,
                                                             OnChangedParameterSetCallback&& callback) = 0;
 
+    /// @brief Returns the cached state; timeout is retained for compatibility and does not wait for a new sample.
     virtual InitialQualifierState GetInitialQualifierState(const std::chrono::milliseconds timeout) const = 0;
+
+    /// @brief Registers a callback for InitialQualifierState updates.
+    /// @return An error if the callback cannot be registered.
+    virtual score::Result<void> RegisterOnChangedInitialQualifierState(
+        InitialQualifierStateNotifierCallbackType callback) = 0;
 
     virtual void StartParameterSetUpdatePollingRoutine(
         score::cpp::optional<std::size_t> max_samples_limit,
