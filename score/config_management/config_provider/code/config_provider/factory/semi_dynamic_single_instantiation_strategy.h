@@ -154,8 +154,10 @@ class SemiDynamicSingleInstantiationStrategy final : public mw::service::FindSer
                                               std::move(on_found), additional_shm_size_bytes_, proxy_impl_args_),
                                           this](const score::mw::com::ServiceHandleContainer<HandleType>& handles,
                                                 const score::mw::com::FindServiceHandle find_handle) noexcept {
-            std::unique_lock lock_of_callback{mutex_};
-            find_service_handle_ = find_handle;
+            {
+                const std::lock_guard lock_of_callback{mutex_};
+                find_service_handle_ = find_handle;
+            }
 
             for (const auto& handle : handles)
             {
@@ -169,7 +171,6 @@ class SemiDynamicSingleInstantiationStrategy final : public mw::service::FindSer
                     continue;
                 }
 
-                lock_of_callback.unlock();
                 auto proxy = std::make_unique<MwComProxy>(std::move(proxy_result).value());
                 auto proxy_impl = std::apply(
                     [&proxy](const auto&... args) {
@@ -177,7 +178,6 @@ class SemiDynamicSingleInstantiationStrategy final : public mw::service::FindSer
                     },
                     callback_state_ptr->proxy_impl_args);
                 std::invoke(*callback_state_ptr->on_found, std::move(proxy_impl));
-                lock_of_callback.lock();
             }
         };
 
@@ -198,11 +198,15 @@ class SemiDynamicSingleInstantiationStrategy final : public mw::service::FindSer
 
     void StopFind() noexcept override
     {
-        const std::lock_guard lock{mutex_};
-        if (find_service_handle_.has_value())
+        std::optional<score::mw::com::FindServiceHandle> find_service_handle{};
         {
-            score::cpp::ignore = MwComProxy::StopFindService(find_service_handle_.value());
-            find_service_handle_.reset();
+            const std::lock_guard lock{mutex_};
+            find_service_handle = std::exchange(find_service_handle_, std::nullopt);
+        }
+        // mutex_ must not be held here: StopFindService() waits for a running find service handler, which locks it.
+        if (find_service_handle.has_value())
+        {
+            score::cpp::ignore = MwComProxy::StopFindService(find_service_handle.value());
         }
     }
 
