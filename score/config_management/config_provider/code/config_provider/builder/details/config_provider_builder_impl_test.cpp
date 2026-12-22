@@ -11,15 +11,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // *******************************************************************************
 #include "score/config_management/config_provider/code/config_provider/builder/details/config_provider_builder_impl.h"
+
 #include "score/config_management/config_provider/code/config_provider/builder/config_provider_builder_mock.h"
 #include "score/config_management/config_provider/code/config_provider/factory/semi_dynamic_single_instantiation_strategy.h"
 #include "score/config_management/config_provider/code/persistency/details/persistency_impl.h"
 #include "score/config_management/config_provider/code/persistency/persistency_mock.h"
 #include "score/config_management/config_provider/code/proxies/internal_config_provider.h"
 #include "score/config_management/config_provider/code/proxies/internal_config_provider_mock.h"
-#include "score/config_management/config_provider/code/config_provider/error/error.h"
-
 #include "score/mw/service/find_service_strategy.h"
+
+#include "score/config_management/config_provider/code/config_provider/error/error.h"
 #include "score/json/json_parser.h"
 #include "score/mw/com/runtime.h"
 #include "score/mw/com/runtime_configuration.h"

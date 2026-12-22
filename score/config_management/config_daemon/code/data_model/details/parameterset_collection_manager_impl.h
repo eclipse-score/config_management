@@ -18,7 +18,6 @@
 #include "score/config_management/config_daemon/code/data_model/parameter_set_storage/parameter_set_storage.h"
 #include "score/config_management/config_daemon/code/data_model/parameterset_collection_manager.h"
 #include "score/config_management/config_daemon/code/plugins/plugin.h"
-
 #include "score/mw/log/logger.h"
 #include "score/result/result.h"
 
