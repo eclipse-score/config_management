@@ -82,5 +82,9 @@
   {
     "version": "pr-153",
     "url": "https://eclipse-score.github.io/config_management/pr-153/"
+  },
+  {
+    "version": "pr-154",
+    "url": "https://eclipse-score.github.io/config_management/pr-154/"
   }
 ]
