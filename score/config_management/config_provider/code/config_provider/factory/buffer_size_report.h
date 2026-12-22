@@ -13,6 +13,7 @@
 #ifndef SCORE_CONFIG_MANAGEMENT_CONFIG_PROVIDER_CODE_CONFIG_PROVIDER_FACTORY_BUFFER_SIZE_REPORT_H
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_PROVIDER_CODE_CONFIG_PROVIDER_FACTORY_BUFFER_SIZE_REPORT_H
 
+#include "score/config_management/config_provider/code/config_provider/factory/path_config/buffer_size_report_path.h"
 #include "score/json/i_json_parser.h"
 #include "score/result/result.h"
 
@@ -39,11 +40,6 @@ struct AdditionalShmSizing
     std::size_t max_payload_size;
     std::size_t max_name_length;
 };
-
-/// Deployed alongside the other ConfigDaemon config files (see
-/// //ecu/xpad/xpad-shared/config/ipnext/isoc/config_management/config_daemon:buffer_size_report), produced by
-/// //platform/aas/config_management/tools/buffer_size_calculator.
-constexpr std::string_view kDefaultBufferSizeReportPath{"/platform/opt/ConfigDaemon/etc/buffer_size_report.json"};
 
 /// @brief Loads and parses buffer_size_report.json (from kDefaultBufferSizeReportPath), returning the theoretical
 /// worst-case buffer size (in bytes) and the longest parameter set name (in bytes, excluding a null terminator)
