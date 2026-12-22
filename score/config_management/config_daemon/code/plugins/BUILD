@@ -22,11 +22,7 @@ cc_library(
     hdrs = ["plugin.h"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
-    visibility = [
-        "//score/config_management/config_daemon/code/app:__subpackages__",
-        "//score/config_management/config_daemon/code/data_model:__subpackages__",
-        "//score/config_management/config_daemon/code/plugins:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/data_model:parameterset_collection_manager",
         "//score/config_management/config_daemon/code/fault_event_reporter",
@@ -43,11 +39,7 @@ cc_library(
     srcs = [],
     hdrs = ["plugin_mock.h"],
     features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_daemon/code/app:__subpackages__",
-        "//score/config_management/config_daemon/code/data_model:__subpackages__",
-        "//score/config_management/config_daemon/code/plugins:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":plugin",
         "@googletest//:gtest",
@@ -60,9 +52,7 @@ cc_library(
     hdrs = ["plugin_creator.h"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
-    visibility = [
-        "//score/config_management/config_daemon/code/plugins:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
 )
 
 cc_library(
@@ -71,9 +61,7 @@ cc_library(
     srcs = [],
     hdrs = ["plugin_creator_mock.h"],
     features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_daemon/code/plugins:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":plugin_creator",
         "@googletest//:gtest",

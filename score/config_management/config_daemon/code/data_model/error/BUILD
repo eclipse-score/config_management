@@ -20,9 +20,7 @@ cc_library(
     hdrs = ["error.h"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "@score_baselibs//score/result",
     ],
@@ -33,7 +31,7 @@ cc_test(
     srcs = ["error_test.cpp"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["unit"],
-    visibility = ["//score/config_management/config_daemon/code/data_model:__pkg__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":error",
         "@googletest//:gtest_main",

@@ -13,9 +13,7 @@ cc_library(
     ],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "@score_baselibs//score/result",
     ],
@@ -28,9 +26,7 @@ cc_library(
         "fault_event_reporter_mock.h",
     ],
     features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":fault_event_reporter",
         "@googletest//:gtest",
@@ -53,9 +49,7 @@ cc_library(
     hdrs = ["fault_event_score_types.h"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [],
 )
 

@@ -24,9 +24,7 @@ cc_library(
     ],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/plugins:plugin",
     ],
@@ -40,9 +38,7 @@ cc_library(
         "plugin_collector_mock.h",
     ],
     features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_daemon:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [],
 )
 

@@ -25,9 +25,7 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
         ],
         features = COMPILER_WARNING_FEATURES,
         tags = ["FFI"],
-        visibility = [
-            "//score/config_management/config_daemon/code:__subpackages__",
-        ],
+        visibility = ["//visibility:public"],
         deps = [
             "//score/config_management/config_daemon/code/data_model/details:parameterset_collection_impl",
             "//score/config_management/config_daemon/code/data_model/details:parameterset_collection_manager_impl",
@@ -50,6 +48,7 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
 
 cc_library(
     name = "infrastructure_factory",
+    visibility = ["//visibility:public"],
     deps = [":infrastructure_factory_score"],
 )
 
@@ -58,6 +57,7 @@ cc_library(
 cc_library(
     name = "infrastructure_factory_for_unit_test",
     testonly = True,
+    visibility = ["//visibility:public"],
     deps = [":infrastructure_factory_score"],
 )
 
@@ -67,9 +67,7 @@ cc_library(
     hdrs = ["factory_impl.h"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":infrastructure_factory",
         "//score/config_management/config_daemon/code/factory:interface",
@@ -87,9 +85,7 @@ cc_library(
     srcs = ["factory_impl.cpp"],
     hdrs = ["factory_impl.h"],
     features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":infrastructure_factory_for_unit_test",
         "//score/config_management/config_daemon/code/factory:interface_for_unit_test",
@@ -104,9 +100,7 @@ cc_gtest_unit_test(
     testonly = True,
     srcs = ["factory_impl_test.cpp"],
     features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_daemon/code/factory:__pkg__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":factory_impl_for_unit_test",
         "//score/config_management/config_daemon/code/data_model:parameterset_collection_mock",
@@ -124,9 +118,7 @@ cc_gtest_unit_test(
         srcs = [src],
         features = COMPILER_WARNING_FEATURES,
         tags = tag,
-        visibility = [
-            "//score/config_management/config_daemon/code/factory:__pkg__",
-        ],
+        visibility = ["//visibility:public"],
         deps = [
             dep,
             "//score/config_management/config_daemon/code/data_model:parameterset_collection_mock",
@@ -142,3 +134,13 @@ cc_gtest_unit_test(
         ),
     ]
 ]
+
+exports_files(
+    [
+        "factory_impl.cpp",
+        "factory_impl.h",
+        "factory_impl_test.cpp",
+        "infrastructure_factory_impl.h",
+    ],
+    visibility = ["//visibility:public"],
+)

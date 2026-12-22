@@ -24,7 +24,7 @@ cc_test(
     ],
     features = COMPILER_WARNING_FEATURES,
     tags = ["unit"],
-    visibility = ["//score/config_management/config_provider/code/persistency:__pkg__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":error",
         "@googletest//:gtest_main",
