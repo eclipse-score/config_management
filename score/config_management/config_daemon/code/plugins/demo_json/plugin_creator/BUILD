@@ -11,7 +11,7 @@ cc_library(
         "demo_json_plugin_creator_impl.h",
     ],
     features = COMPILER_WARNING_FEATURES,
-    visibility = ["//score/config_management/config_daemon/code:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/plugins:plugin",
         "//score/config_management/config_daemon/code/plugins:plugin_creator",
@@ -25,7 +25,7 @@ cc_gtest_unit_test(
         "demo_json_plugin_creator_test.cpp",
     ],
     features = COMPILER_WARNING_FEATURES,
-    visibility = ["//score/config_management/config_daemon:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":demo_json_plugin_creator",
         "@score_baselibs//score/mw/log:console",

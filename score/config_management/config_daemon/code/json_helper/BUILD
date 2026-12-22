@@ -23,9 +23,7 @@ cc_library(
     ],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "@score_baselibs//score/filesystem",
         "@score_baselibs//score/json",
@@ -40,9 +38,7 @@ cc_library(
         "json_helper_mock.h",
     ],
     features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_daemon:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":json_helper",
     ],

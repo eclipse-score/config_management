@@ -11,7 +11,7 @@ cc_library(
         "demo_parameter_loader_impl.h",
     ],
     features = COMPILER_WARNING_FEATURES,
-    visibility = ["//score/config_management/config_daemon/code:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/data_model:parameterset_collection",
         "//score/config_management/config_daemon/code/plugins/demo_json/parameter_loader:demo_parameter_loader",
@@ -27,7 +27,7 @@ cc_gtest_unit_test(
         "demo_parameter_loader_impl_test.cpp",
     ],
     features = COMPILER_WARNING_FEATURES,
-    visibility = ["//score/config_management/config_daemon:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":demo_parameter_loader_impl",
         "//score/config_management/config_daemon/code/data_model:parameterset_collection_mock",

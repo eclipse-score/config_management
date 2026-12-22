@@ -7,9 +7,7 @@ cc_library(
     hdrs = ["initial_qualifier_container_impl.h"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FUSA"],
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/initial_qualifier_container",
         "@score_baselibs//score/language/futurecpp",

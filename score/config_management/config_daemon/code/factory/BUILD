@@ -27,9 +27,7 @@ load(":custom.bzl", "load_custom_test_suites")
         ],
         features = COMPILER_WARNING_FEATURES,
         tags = ["FFI"],
-        visibility = [
-            "//score/config_management/config_daemon/code:__subpackages__",
-        ],
+        visibility = ["//visibility:public"],
         deps = [
             "//score/config_management/config_daemon/code/data_model:parameterset_collection",
             "//score/config_management/config_daemon/code/data_model:parameterset_collection_manager",
@@ -62,9 +60,7 @@ cc_library(
         "factory_mock.h",
     ],
     features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":interface_for_unit_test",
         "//score/config_management/config_daemon/code/data_model:parameterset_collection",

@@ -21,7 +21,5 @@ cc_library(
     hdrs = ["initial_qualifier_state.h"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FUSA"],
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
 )

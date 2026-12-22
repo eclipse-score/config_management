@@ -22,9 +22,7 @@ cc_library(
     hdrs = ["config_daemon_impl.h"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FUSA"],
-    visibility = [
-        "//score/config_management/config_daemon/code:__pkg__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/app:interface",
         "//score/config_management/config_daemon/code/data_model:parameterset_collection_manager",
@@ -46,9 +44,7 @@ cc_library(
     srcs = ["config_daemon_impl.cpp"],
     hdrs = ["config_daemon_impl.h"],
     features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_daemon/code:__pkg__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/app:interface",
         "//score/config_management/config_daemon/code/data_model:parameterset_collection_manager",

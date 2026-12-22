@@ -7,9 +7,7 @@ cc_library(
     hdrs = ["initial_qualifier_container.h"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FUSA"],
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/types/initial_qualifier_state",
     ],
@@ -20,9 +18,7 @@ cc_library(
     testonly = True,
     hdrs = ["initial_qualifier_container_mock.h"],
     features = COMPILER_WARNING_FEATURES,
-    visibility = [
-        "//score/config_management/config_daemon/code:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":initial_qualifier_container",
         "@googletest//:gtest",

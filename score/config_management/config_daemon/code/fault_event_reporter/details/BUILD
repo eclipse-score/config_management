@@ -14,9 +14,7 @@ load(":custom.bzl", "load_custom_targets")
         ],
         features = COMPILER_WARNING_FEATURES,
         tags = ["FFI"],
-        visibility = [
-            "//score/config_management/config_daemon/code:__subpackages__",
-        ],
+        visibility = ["//visibility:public"],
         deps = [
             "//score/config_management/config_daemon/code/fault_event_reporter",
             "//score/config_management/config_daemon/code/fault_event_reporter:fault_event_score_types",
@@ -41,9 +39,7 @@ cc_test(
     srcs = ["fault_event_reporter_score_impl_test.cpp"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["unit"],
-    visibility = [
-        "//score/config_management/config_daemon:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":details_score_impl_for_test",
         "@score_baselibs//score/concurrency/future",

@@ -26,9 +26,7 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
         ],
         features = COMPILER_WARNING_FEATURES,
         tags = ["FUSA"],
-        visibility = [
-            "//score/config_management/config_daemon/code:__subpackages__",
-        ],
+        visibility = ["//visibility:public"],
         deps = [
             "//score/config_management/config_daemon/code/data_model/parameterset_collection_interfaces:read_only_parameterset_collection",
             "@score_baselibs//score/mw/log:frontend",
@@ -61,9 +59,7 @@ cc_test(
     tags = [
         "unit",
     ],
-    visibility = [
-        "//score/config_management/config_daemon/code/services:__pkg__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/data_model:parameterset_collection_mock",
         "//score/config_management/config_daemon/code/data_model/error",
@@ -85,7 +81,7 @@ cc_test(
         ],
         features = COMPILER_WARNING_FEATURES,
         tags = ["FUSA"],
-        visibility = ["//score/config_management/config_daemon/code:__subpackages__"],
+        visibility = ["//visibility:public"],
         deps = [
             "//score/config_management/config_daemon/code/data_model/error",
             "//score/config_management/config_daemon/code/services",

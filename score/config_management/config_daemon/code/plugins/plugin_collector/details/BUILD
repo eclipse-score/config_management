@@ -24,9 +24,7 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
         ],
         features = COMPILER_WARNING_FEATURES,
         tags = ["FUSA"],
-        visibility = [
-            "//score/config_management/config_daemon/code:__subpackages__",
-        ],
+        visibility = ["//visibility:public"],
         deps = [
             "//score/config_management/config_daemon/code/plugins:plugin",
             "//score/config_management/config_daemon/code/plugins/plugin_collector:interface",
@@ -61,11 +59,16 @@ cc_test(
     srcs = ["plugin_collector_impl_test.cpp"],
     features = COMPILER_WARNING_FEATURES,
     tags = ["unit"],
-    visibility = ["//score/config_management/config_daemon:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":details_for_unit_test",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@score_baselibs//score/mw/log:console",
     ],
+)
+
+exports_files(
+    ["plugin_collector_impl.h"],
+    visibility = ["//visibility:public"],
 )

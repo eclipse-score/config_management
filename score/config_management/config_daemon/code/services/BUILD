@@ -26,7 +26,7 @@ cc_library(
     ],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FUSA"],
-    visibility = ["//score/config_management/config_daemon:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/types/initial_qualifier_state",
         "@score_baselibs//score/language/futurecpp",
@@ -44,7 +44,7 @@ cc_library(
         "internal_config_provider_service_mock.h",
     ],
     features = COMPILER_WARNING_FEATURES,
-    visibility = ["//score/config_management/config_daemon/code:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":services",
         "@googletest//:gtest",

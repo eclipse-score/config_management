@@ -10,7 +10,7 @@ cc_library(
         "demo_parameter_loader.h",
     ],
     features = COMPILER_WARNING_FEATURES,
-    visibility = ["//score/config_management/config_daemon/code:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/config_management/config_daemon/code/data_model:parameterset_collection",
     ],
