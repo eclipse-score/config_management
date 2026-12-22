@@ -12,9 +12,10 @@
 // *******************************************************************************
 
 #include "score/config_management/config_daemon/code/data_model/parameter_set_storage/details/parameter_set_storage_score_impl.h"
-#include "score/config_management/config_daemon/code/data_model/parameter_set_storage/error/parameter_set_storage_error.h"
-#include "score/config_management/config_daemon/code/data_model/parameterset_collection.h"
 
+#include "score/config_management/config_daemon/code/data_model/parameter_set_storage/error/parameter_set_storage_error.h"
+
+#include "score/config_management/config_daemon/code/data_model/parameterset_collection.h"
 #include "score/hash/code/common/algorithms.h"
 #include "score/hash/code/core/factory/impl/safe_hash_calculator_factory.h"
 #include "score/json/json_writer.h"

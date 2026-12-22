@@ -26,10 +26,12 @@
 #include "score/config_management/config_provider/code/config_provider/config_provider_mock.h"
 #include "score/config_management/config_provider/code/persistency/persistency.h"
 #include "score/config_management/config_provider/code/proxies/internal_config_provider.h"
+#include "score/mw/service/find_service_strategy.h"
+
 #include "score/config_management/config_provider/code/config_provider/error/error.h"
 #include "score/config_management/config_provider/code/config_provider/factory/buffer_size_report.h"
 
-#include "score/mw/service/find_service_strategy.h"
+#include <gmock/gmock.h>
 
 #include <score/callback.hpp>
 #include <score/memory.hpp>
@@ -37,8 +39,6 @@
 #include <score/optional.hpp>
 #include <score/stop_token.hpp>
 #include <score/vector.hpp>
-
-#include <gmock/gmock.h>
 
 #include <atomic>
 #include <chrono>
