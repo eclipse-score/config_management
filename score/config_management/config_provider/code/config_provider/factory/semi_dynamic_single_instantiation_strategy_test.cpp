@@ -21,16 +21,21 @@
 #include "score/mw/com/types.h"
 #include "score/result/result.h"
 
+#include <gmock/gmock.h>
+#include <gtest/gtest.h>
+
 #include <score/assert.hpp>
 #include <score/callback.hpp>
 #include <score/utility.hpp>
 
-#include <gmock/gmock.h>
-#include <gtest/gtest.h>
-
+#include <chrono>
+#include <condition_variable>
 #include <cstddef>
 #include <cstdint>
+#include <future>
 #include <memory>
+#include <mutex>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -53,6 +58,7 @@ constexpr auto kPortIdentifierString =
     "ConfigDaemonCustomer/ConfigDaemonCustomer_RootSwc/InternalConfigProviderAppRPort";
 constexpr std::size_t kAdditionalShmSizeBytes{1024U};
 const auto kInstanceSpecifier = score::mw::com::InstanceSpecifier::Create(kPortIdentifierString).value();
+constexpr std::chrono::seconds kDeadlockDetectionTimeout{5};
 
 /// @brief Own, minimal fake for the `MwComProxy` template parameter of `SemiDynamicSingleInstantiationStrategy`.
 ///
@@ -341,6 +347,65 @@ TEST_F(SemiDynamicSingleInstantiationStrategyFixture, StopFindWillBeCalledOnDest
     EXPECT_EQ(stop_find_service_invocations, 0U);
     strategy.reset();
     EXPECT_EQ(stop_find_service_invocations, 1U);
+}
+
+TEST_F(SemiDynamicSingleInstantiationStrategyFixture, StopFindDoesNotDeadlockWithConcurrentlyRunningFindServiceHandler)
+{
+    // Emulates LoLa: StopFindService() waits until a currently running find service handler has returned.
+    std::mutex worker_mutex{};
+    std::condition_variable handler_finished{};
+    bool handler_running{false};
+    std::promise<void> stop_find_service_entered{};
+    bool stop_find_service_timed_out{false};
+    std::optional<score::mw::com::FindServiceHandler<MwComProxy::HandleType>> find_service_handler{};
+
+    EXPECT_CALL(proxy_mock, StartFindService(_, _))
+        .WillOnce(
+            Invoke([this, &find_service_handler](score::mw::com::FindServiceHandler<MwComProxy::HandleType> handler,
+                                                 score::mw::com::InstanceSpecifier) {
+                find_service_handler.emplace(std::move(handler));
+                return dummy_find_service_handle;
+            }));
+    EXPECT_CALL(proxy_mock, StopFindService(_))
+        .WillOnce(Invoke([&](score::mw::com::FindServiceHandle) {
+            stop_find_service_entered.set_value();
+            std::unique_lock lock{worker_mutex};
+            stop_find_service_timed_out = not(handler_finished.wait_for(lock, kDeadlockDetectionTimeout, [&]() {
+                return not(handler_running);
+            }));
+            return score::Result<void>{};
+        }))
+        .WillRepeatedly(Return(score::Result<void>{}));
+
+    // Given a Strategy instance which has started StartFind()
+    Strategy strategy{kAdditionalShmSizeBytes};
+    strategy.StartFind(CreateBuilderCallback());
+    ASSERT_TRUE(find_service_handler.has_value());
+
+    // And the middleware is about to invoke the find service handler
+    {
+        const std::lock_guard lock{worker_mutex};
+        handler_running = true;
+    }
+
+    // When StopFind() gets called from another thread meanwhile
+    auto stop_find = std::async(std::launch::async, [&strategy]() {
+        strategy.StopFind();
+    });
+    ASSERT_EQ(stop_find_service_entered.get_future().wait_for(kDeadlockDetectionTimeout), std::future_status::ready);
+
+    // And the find service handler runs while StopFindService() waits for it
+    (*find_service_handler)(score::mw::com::ServiceHandleContainer<MwComProxy::HandleType>{},
+                            dummy_find_service_handle);
+    {
+        const std::lock_guard lock{worker_mutex};
+        handler_running = false;
+    }
+    handler_finished.notify_all();
+    stop_find.get();
+
+    // Then StopFind() did not block the handler, i.e. StopFindService() did not need to give up waiting for it
+    EXPECT_FALSE(stop_find_service_timed_out);
 }
 
 TEST_F(SemiDynamicSingleInstantiationStrategyFixture,

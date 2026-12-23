@@ -14,7 +14,6 @@
 #define SCORE_CONFIG_MANAGEMENT_CONFIG_PROVIDER_CODE_CONFIG_PROVIDER_CONFIG_PROVIDER_H
 
 #include "score/config_management/config_provider/code/config_provider/initial_qualifier_state_types.h"
-
 #include "score/config_management/config_provider/code/parameter_set/parameter_set.h"
 
 #include "score/result/result.h"
@@ -22,6 +21,7 @@
 #include <score/memory_resource.hpp>
 #include <score/stop_token.hpp>
 #include <score/unordered_map.hpp>
+
 #include <optional>
 #include <string_view>
 
