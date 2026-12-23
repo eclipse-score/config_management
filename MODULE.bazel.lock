@@ -1408,6 +1408,8 @@
     "https://raw.githubusercontent.com/eclipse-score/bazel_registry/main/modules/score_rust_policies/0.0.2/MODULE.bazel": "ade2bad4a331b02d9b7e7d9842e8de8c6fded6186486e02c4f7db5cd4b71d34d",
     "https://raw.githubusercontent.com/eclipse-score/bazel_registry/main/modules/score_rust_policies/0.0.5/MODULE.bazel": "7de02547bdf121d3dedf5141b97f0fd9a545bd255ff5c7b699056b35816ffad9",
     "https://raw.githubusercontent.com/eclipse-score/bazel_registry/main/modules/score_rust_policies/0.0.5/source.json": "22c8bf0a5cbf7c7b06f774f3f66498e0bc14346a8b2208f7427a8fbb78a42547",
+    "https://raw.githubusercontent.com/eclipse-score/bazel_registry/main/modules/score_sbom/0.1.2/MODULE.bazel": "ff2d05391eeb8fdb5a9825ebc8c25d852a25e870b374c5a2c1ce96e3666fcf17",
+    "https://raw.githubusercontent.com/eclipse-score/bazel_registry/main/modules/score_sbom/0.1.2/source.json": "e9d968d47e488807c3b189178295f7422c13c09bf557d68fe388086bfe185dbd",
     "https://raw.githubusercontent.com/eclipse-score/bazel_registry/main/modules/score_starpls_lsp/0.1.0/MODULE.bazel": "b2f8c4c8d8e851706255ff9002b448bff6e040b8f0c6adedbde2a09375aa16cc",
     "https://raw.githubusercontent.com/eclipse-score/bazel_registry/main/modules/score_test_scenarios/0.5.0/MODULE.bazel": "a8699c4cfa3d49c4c7fde97742d95fb5c3f06f6a12f174c571fd1c696649ca12",
     "https://raw.githubusercontent.com/eclipse-score/bazel_registry/main/modules/score_test_scenarios/0.5.0/source.json": "d18b6ff6600a440be036ad481d1596ec033e302f08ea503c1ffa1bdb37e69859",
@@ -3639,6 +3641,25 @@
               "tc_pkg_repo": "'@@score_bazel_cpp_toolchains++gcc+qnx_sdp_8_0_4_pkg'",
               "sdp_version": "8.0.0",
               "tc_type": "ifs"
+            }
+          }
+        }
+      }
+    },
+    "@@score_sbom+//:extensions.bzl%sbom_metadata": {
+      "general": {
+        "bzlTransitiveDigest": "yMILe7GNX3N4kgmmSNIrsQpVM1BLB+E8wku7GCXr+Cs=",
+        "usagesDigest": "B66iQPGHIiSOB/UYVOWVbrWjzkrhjwBvjT9+4CRf+nA=",
+        "recordedInputs": [
+          "FILE:@@//MODULE.bazel df6ff0c156e8cbd09c8a2d1ff70decfb07c0e988996fe27000531e4f491de679",
+          "FILE:@@score_sbom+//MODULE.bazel ff2d05391eeb8fdb5a9825ebc8c25d852a25e870b374c5a2c1ce96e3666fcf17"
+        ],
+        "generatedRepoSpecs": {
+          "sbom_metadata": {
+            "repoRuleId": "@@score_sbom+//:extensions.bzl%_sbom_metadata_repo",
+            "attributes": {
+              "metadata_content": "{\"crates\":{},\"generator_version\":\"0.1.2\",\"git_discovery_incomplete\":false,\"git_overrides\":{},\"git_repositories\":{},\"http_archives\":{},\"licenses\":{},\"modules\":{}}",
+              "tracked_modules": []
             }
           }
         }

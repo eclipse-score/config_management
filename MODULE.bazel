@@ -153,6 +153,12 @@ bazel_dep(name = "score_platform", version = "0.8.0")
 bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True)
 bazel_dep(name = "buildifier_prebuilt", version = "10.2.0", dev_dependency = True)
 
+# Product SBOM (SPDX 2.3 + CycloneDX 1.6) for the release, see //:sbom_product.
+bazel_dep(name = "score_sbom", version = "0.1.2", dev_dependency = True)
+
+sbom_ext = use_extension("@score_sbom//:extensions.bzl", "sbom_metadata", dev_dependency = True)
+use_repo(sbom_ext, "sbom_metadata")
+
 # Pin grpc-java (plain bazel_dep, not single_version_override, so it propagates to consumers) to work around BCR grpc@1.70.1 breakage (see eclipse-score/lifecycle, https://github.com/grpc/grpc-java/issues/12165).
 bazel_dep(name = "grpc-java", version = "1.78.0")
 
