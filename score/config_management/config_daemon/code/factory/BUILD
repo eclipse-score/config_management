@@ -29,6 +29,7 @@ load(":custom.bzl", "load_custom_test_suites")
         tags = ["FFI"],
         visibility = [
             "//score/config_management/config_daemon/code:__subpackages__",
+            "@@//:__subpackages__",
         ],
         deps = [
             "//score/config_management/config_daemon/code/data_model:parameterset_collection",
@@ -64,6 +65,7 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     visibility = [
         "//score/config_management/config_daemon/code:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         ":interface_for_unit_test",

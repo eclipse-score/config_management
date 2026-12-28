@@ -32,6 +32,7 @@ cc_library(
     visibility = [
         "//score:__subpackages__",
         "//score/config_management/config_daemon/code:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         "//score/config_management/config_daemon/code/data_model:parameter_set_qualifier",

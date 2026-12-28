@@ -16,6 +16,7 @@ load(":custom.bzl", "load_custom_targets")
         tags = ["FFI"],
         visibility = [
             "//score/config_management/config_daemon/code:__subpackages__",
+            "@@//:__subpackages__",
         ],
         deps = [
             "//score/config_management/config_daemon/code/fault_event_reporter",
@@ -43,6 +44,7 @@ cc_test(
     tags = ["unit"],
     visibility = [
         "//score/config_management/config_daemon:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         ":details_score_impl_for_test",

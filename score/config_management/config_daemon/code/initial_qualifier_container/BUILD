@@ -22,6 +22,7 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     visibility = [
         "//score/config_management/config_daemon/code:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         ":initial_qualifier_container",

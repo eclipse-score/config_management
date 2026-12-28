@@ -28,6 +28,7 @@ cc_library(
     tags = ["FUSA"],
     visibility = [
         "//score/config_management/config_daemon/code:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         "//score/config_management/config_daemon/code/data_model:parameterset_collection",
@@ -42,6 +43,7 @@ cc_library(
     features = COMMON_FEATURES,
     visibility = [
         "//score/config_management/config_daemon/code:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         ":parameter_set_storage",
