@@ -23,5 +23,6 @@ cc_library(
     tags = ["FUSA"],
     visibility = [
         "//score/config_management/config_daemon/code:__subpackages__",
+        "@@//:__subpackages__",
     ],
 )

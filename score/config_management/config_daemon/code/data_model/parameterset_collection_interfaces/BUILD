@@ -24,7 +24,10 @@ cc_library(
     ],
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
-    visibility = ["//score/config_management/config_daemon:__subpackages__"],
+    visibility = [
+        "//score/config_management/config_daemon:__subpackages__",
+        "@@//:__subpackages__",
+    ],
     deps = [
         "@score_baselibs//score/json",
         "@score_baselibs//score/language/futurecpp",
@@ -41,6 +44,7 @@ cc_library(
         "read_only_parameterset_collection_mock.h",
     ],
     features = COMPILER_WARNING_FEATURES,
+    visibility = ["@@//:__subpackages__"],
     deps = [
         ":read_only_parameterset_collection",
         "@googletest//:gtest",

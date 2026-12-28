@@ -23,6 +23,7 @@ cc_library(
     tags = ["FUSA"],
     visibility = [
         "//score/config_management/config_daemon/code:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         "//score/config_management/config_daemon/code/data_model:parameter_set_qualifier",
@@ -39,6 +40,7 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     visibility = [
         "//score/config_management/config_daemon/code:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         ":parameterset_collection",
@@ -54,6 +56,7 @@ cc_library(
     tags = ["FUSA"],
     visibility = [
         "//score/config_management/config_daemon/code:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         ":parameterset_collection",
@@ -71,6 +74,7 @@ cc_library(
     visibility = [
         "//score:__subpackages__",
         "//score/config_management/config_daemon/code:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         ":parameterset_collection_manager",
@@ -86,6 +90,7 @@ cc_library(
     visibility = [
         "//score/config_management/config_daemon:__subpackages__",
         "//score/config_management/config_provider:__subpackages__",
+        "@@//:__subpackages__",
     ],
 )
 

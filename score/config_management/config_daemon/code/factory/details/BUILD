@@ -27,6 +27,7 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
         tags = ["FFI"],
         visibility = [
             "//score/config_management/config_daemon/code:__subpackages__",
+            "@@//:__subpackages__",
         ],
         deps = [
             "//score/config_management/config_daemon/code/data_model/details:parameterset_collection_impl",
@@ -126,6 +127,7 @@ cc_gtest_unit_test(
         tags = tag,
         visibility = [
             "//score/config_management/config_daemon/code/factory:__pkg__",
+            "@@//:__subpackages__",
         ],
         deps = [
             dep,
@@ -142,3 +144,13 @@ cc_gtest_unit_test(
         ),
     ]
 ]
+
+exports_files(
+    [
+        "factory_impl.cpp",
+        "factory_impl.h",
+        "factory_impl_test.cpp",
+        "infrastructure_factory_impl.h",
+    ],
+    visibility = ["@@//:__subpackages__"],
+)

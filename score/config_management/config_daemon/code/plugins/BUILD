@@ -26,6 +26,7 @@ cc_library(
         "//score/config_management/config_daemon/code/app:__subpackages__",
         "//score/config_management/config_daemon/code/data_model:__subpackages__",
         "//score/config_management/config_daemon/code/plugins:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         "//score/config_management/config_daemon/code/data_model:parameterset_collection_manager",
@@ -47,6 +48,7 @@ cc_library(
         "//score/config_management/config_daemon/code/app:__subpackages__",
         "//score/config_management/config_daemon/code/data_model:__subpackages__",
         "//score/config_management/config_daemon/code/plugins:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         ":plugin",
@@ -62,6 +64,7 @@ cc_library(
     tags = ["FFI"],
     visibility = [
         "//score/config_management/config_daemon/code/plugins:__subpackages__",
+        "@@//:__subpackages__",
     ],
 )
 
@@ -73,6 +76,7 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     visibility = [
         "//score/config_management/config_daemon/code/plugins:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         ":plugin_creator",

@@ -28,6 +28,7 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
         tags = ["FUSA"],
         visibility = [
             "//score/config_management/config_daemon/code:__subpackages__",
+            "@@//:__subpackages__",
         ],
         deps = [
             "//score/config_management/config_daemon/code/data_model/parameterset_collection_interfaces:read_only_parameterset_collection",
@@ -85,7 +86,10 @@ cc_test(
         ],
         features = COMPILER_WARNING_FEATURES,
         tags = ["FUSA"],
-        visibility = ["//score/config_management/config_daemon/code:__subpackages__"],
+        visibility = [
+            "//score/config_management/config_daemon/code:__subpackages__",
+            "@@//:__subpackages__",
+        ],
         deps = [
             "//score/config_management/config_daemon/code/data_model/error",
             "//score/config_management/config_daemon/code/services",

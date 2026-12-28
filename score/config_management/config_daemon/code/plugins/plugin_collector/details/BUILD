@@ -26,6 +26,7 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
         tags = ["FUSA"],
         visibility = [
             "//score/config_management/config_daemon/code:__subpackages__",
+            "@@//:__subpackages__",
         ],
         deps = [
             "//score/config_management/config_daemon/code/plugins:plugin",
@@ -68,4 +69,9 @@ cc_test(
         "@googletest//:gtest_main",
         "@score_baselibs//score/mw/log:console",
     ],
+)
+
+exports_files(
+    ["plugin_collector_impl.h"],
+    visibility = ["@@//:__subpackages__"],
 )

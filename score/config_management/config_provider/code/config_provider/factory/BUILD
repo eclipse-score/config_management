@@ -41,6 +41,7 @@ cc_library(
     tags = ["FUSA"],
     visibility = [
         "//score/config_management/config_provider:__subpackages__",
+        "@@//:__subpackages__",
     ],
     deps = [
         ":buffer_size_report_path",
