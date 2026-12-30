@@ -11,8 +11,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-load("@rules_cc//cc:defs.bzl", "cc_binary")
-load("@score_baselibs//:bazel/unit_tests.bzl", "cc_gtest_unit_test", "cc_unit_test_suites_for_host_and_qnx")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
+load("@score_baselibs//:bazel/unit_tests.bzl", "cc_unit_test_suites_for_host_and_qnx")
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 
 cc_binary(
@@ -31,13 +31,16 @@ cc_binary(
     ],
 )
 
-cc_gtest_unit_test(
+# Plain cc_test: main.cpp provides main(), so gtest_main must not be linked.
+cc_test(
     name = "main_function_test",
     testonly = True,
     srcs = [
         "main.cpp",
         "main_test.cpp",
     ],
+    features = COMPILER_WARNING_FEATURES,
+    tags = ["unit"],
     deps = [
         "//score/config_management/calibration_server/code/app:app_for_unit_test",
         "//score/config_management/calibration_server/code/factory/details:factory",
