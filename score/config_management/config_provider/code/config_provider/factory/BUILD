@@ -8,6 +8,7 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     tags = ["FUSA"],
     visibility = [
+        "//score/config_management/calibration_server:__subpackages__",
         "//score/config_management/config_provider:__subpackages__",
     ],
     deps = [
@@ -40,6 +41,7 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     tags = ["FUSA"],
     visibility = [
+        "//score/config_management/calibration_server/code:__subpackages__",
         "//score/config_management/config_provider:__subpackages__",
     ],
     deps = [
@@ -100,6 +102,7 @@ cc_library(
     strip_include_prefix = "details",
     tags = ["FUSA"],
     visibility = [
+        "//score/config_management/calibration_server/code:__subpackages__",
         "//score/config_management/config_provider:__subpackages__",
     ],
     deps = [

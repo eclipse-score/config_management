@@ -20,6 +20,7 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     tags = ["FUSA"],
     visibility = [
+        "//score/config_management/calibration_server:__subpackages__",
         "//score/config_management/config_daemon:__subpackages__",
         "//score/config_management/lib/parameter_set_json_serializer:__subpackages__",
     ],
@@ -35,6 +36,7 @@ cc_library(
     hdrs = ["parameter_set_json_serializer_mock.h"],
     features = COMPILER_WARNING_FEATURES,
     visibility = [
+        "//score/config_management/calibration_server:__subpackages__",
         "//score/config_management/config_daemon:__subpackages__",
     ],
     deps = [
