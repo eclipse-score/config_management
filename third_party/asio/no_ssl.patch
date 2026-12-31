@@ -1,0 +1,16 @@
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -4,7 +4,6 @@
+     name = "asio",
+     srcs = [
+         "asio/src/asio.cpp",
+-        "asio/src/asio_ssl.cpp",
+     ],
+     hdrs = glob([
+         "asio/include/**/*.hpp",
+@@ -13,5 +12,4 @@
+     includes = ["asio/include"],
+     local_defines = ["ASIO_SEPARATE_COMPILATION"],
+     visibility = ["//visibility:public"],
+-    deps = ["@boringssl//:ssl"],
+ )

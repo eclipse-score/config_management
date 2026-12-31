@@ -11,4 +11,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-exports_files(["qnx_sa_restart.patch"])
+exports_files([
+    "no_ssl.patch",
+    "qnx_sa_restart.patch",
+])
