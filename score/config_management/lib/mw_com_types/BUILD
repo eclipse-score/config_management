@@ -65,6 +65,7 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
     visibility = [
+        "//score/config_management/calibration_server:__subpackages__",
         "//score/config_management/config_daemon:__subpackages__",
     ],
     deps = [

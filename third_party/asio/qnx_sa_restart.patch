@@ -1,0 +1,16 @@
+--- a/asio/include/asio/detail/socket_types.hpp
++++ b/asio/include/asio/detail/socket_types.hpp
+@@ -411,7 +411,12 @@
+ // POSIX platforms are not required to define IOV_MAX.
+ const int max_iov_len = 16;
+ # endif
+-# define ASIO_OS_DEF_SA_RESTART SA_RESTART
++# if defined(__QNX__) && !defined(SA_RESTART)
++// QNX does not support SA_RESTART.
++#  define ASIO_OS_DEF_SA_RESTART 0
++# else
++#  define ASIO_OS_DEF_SA_RESTART SA_RESTART
++# endif
+ # define ASIO_OS_DEF_SA_NOCLDSTOP SA_NOCLDSTOP
+ # define ASIO_OS_DEF_SA_NOCLDWAIT SA_NOCLDWAIT
+ #endif
